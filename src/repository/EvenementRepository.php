@@ -94,7 +94,7 @@ class EvenementRepository
             }
 
             // 3. Associer l'utilisateur à l'événement
-            $sql = "INSERT INTO organiser
+            $sql = "INSERT INTO Organiser
                     (ref_evenement, ref_utilisateur)
                 VALUES
                     (:idEvenement, :idUtilisateur)";
@@ -157,12 +157,12 @@ class EvenementRepository
     {
         $sql = "SELECT e.id_evenement, e.titre, e.description, e.type_evenement,
                        e.adresse_lieu, e.nombre_place, e.date_heure_evenement,
-                       (SELECT COUNT(*) FROM s_inscrire si
+                       (SELECT COUNT(*) FROM S_inscrire si
                          WHERE si.ref_evenement = e.id_evenement) AS nb_inscrits,
                        GROUP_CONCAT(DISTINCT CONCAT(u.prenom, ' ', u.nom) SEPARATOR ', ') AS organisateurs
-                FROM evenement e
-                LEFT JOIN organiser o ON o.ref_evenement = e.id_evenement
-                LEFT JOIN utilisateur u ON u.id_utilisateur = o.ref_utilisateur
+                FROM Evenement e
+                LEFT JOIN Organiser o ON o.ref_evenement = e.id_evenement
+                LEFT JOIN Utilisateur u ON u.id_utilisateur = o.ref_utilisateur
                 GROUP BY e.id_evenement, e.date_heure_evenement
                 ORDER BY e.date_heure_evenement ASC";
         return $this->connexionBdd->query($sql)->fetchAll(PDO::FETCH_ASSOC);
@@ -174,9 +174,9 @@ class EvenementRepository
     public function getEvenementDetail(int $idEvenement): ?array
     {
         $sql = "SELECT e.*,
-                       (SELECT COUNT(*) FROM s_inscrire si
+                       (SELECT COUNT(*) FROM S_inscrire si
                          WHERE si.ref_evenement = e.id_evenement) AS nb_inscrits
-                FROM evenement e
+                FROM Evenement e
                 WHERE e.id_evenement = :idEvenement";
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':idEvenement', $idEvenement, PDO::PARAM_INT);
@@ -191,8 +191,8 @@ class EvenementRepository
     public function getOrganisateurs(int $idEvenement): array
     {
         $sql = "SELECT u.id_utilisateur, u.nom, u.prenom, u.role
-                FROM organiser o
-                INNER JOIN utilisateur u ON u.id_utilisateur = o.ref_utilisateur
+                FROM Organiser o
+                INNER JOIN Utilisateur u ON u.id_utilisateur = o.ref_utilisateur
                 WHERE o.ref_evenement = :idEvenement
                 ORDER BY u.nom, u.prenom";
         $req = $this->connexionBdd->prepare($sql);
@@ -201,4 +201,17 @@ class EvenementRepository
         return $req->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Vrai si l'utilisateur figure parmi les organisateurs de l'événement.
+     */
+    public function estOrganisateur(int $idEvenement, int $idUtilisateur): bool
+    {
+        $sql = "SELECT COUNT(*) FROM Organiser
+                WHERE ref_evenement = :idEvenement AND ref_utilisateur = :idUtilisateur";
+        $req = $this->connexionBdd->prepare($sql);
+        $req->bindValue(':idEvenement', $idEvenement, PDO::PARAM_INT);
+        $req->bindValue(':idUtilisateur', $idUtilisateur, PDO::PARAM_INT);
+        $req->execute();
+        return (int) $req->fetchColumn() > 0;
+    }
 }

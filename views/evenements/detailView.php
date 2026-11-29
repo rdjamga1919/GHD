@@ -1,5 +1,6 @@
 <?php
-// Variables attendues : $evenement (tableau|null), $organisateurs (tableau), $erreur (string|null)
+// Variables attendues : $evenement (tableau|null), $organisateurs (tableau), $erreur (string|null),
+// $etat (tableau|null), $estInscrit, $connecte, $roleAutorise, $peutVoirParticipants, $flash
 if (!function_exists('echapper')) {
     function echapper($valeur): string
     {
@@ -7,10 +8,10 @@ if (!function_exists('echapper')) {
     }
 }
 $libellesRoles = [
-    'etudiant' => 'Étudiant',
-    'medecin' => 'Médecin',
-    'partenaire' => 'Partenaire',
-    'gestionnaire' => 'Gestionnaire',
+        'etudiant' => 'Étudiant',
+        'medecin' => 'Médecin',
+        'partenaire' => 'Partenaire',
+        'gestionnaire' => 'Gestionnaire',
 ];
 ?>
 
@@ -33,7 +34,7 @@ $libellesRoles = [
         <?php
         $timestamp = strtotime((string) $evenement['date_heure_evenement']);
         $capacite = (int) $evenement['nombre_place'];
-        $placesRestantes = max(0, $capacite - (int) $evenement['nb_inscrits']);
+        $placesRestantes = $etat !== null ? $etat['places_restantes'] : max(0, $capacite - (int) $evenement['nb_inscrits']);
         ?>
         <h1 class="page-title"><?= echapper($evenement['titre']) ?></h1>
         <article class="carte carte-evenement-detail">
@@ -73,10 +74,13 @@ $libellesRoles = [
                 </ul>
             <?php endif; ?>
 
-            <?php if (empty($_SESSION['utilisateur_id'])): ?>
-                <p class="meta">Connectez-vous pour vous inscrire à un événement.</p>
-                <a class="btn" href="connexion.php">Se connecter</a>
+            <?php if ($peutVoirParticipants): ?>
+                <p>
+                    <a class="btn btn-secondary" href="evenement_participants.php?id=<?= (int) $evenement['id_evenement'] ?>">Voir les participants</a>
+                </p>
             <?php endif; ?>
+
+            <?php require __DIR__ . '/bloc_inscription.php'; ?>
         </article>
     <?php endif; ?>
 </section>
