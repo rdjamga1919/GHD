@@ -162,6 +162,7 @@
 
     <p class="space-before-lg">
         <a href="profil.php" class="btn btn-ghost">← Retour à mon profil</a>
+        <a href="index.php" class="btn btn-ghost">← Retour à l'accueil</a>
     </p>
 
 <?php endif; ?>
