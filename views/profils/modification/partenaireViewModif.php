@@ -10,6 +10,8 @@
     </div>
 <?php endif; ?>
 
+<?php $utilisateur = $partenaire; require __DIR__ . '/identiteViewModif.php'; ?>
+
 <div class="card">
     <form action="modifier_profil.php" method="POST">
 

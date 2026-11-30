@@ -12,6 +12,8 @@
 
     <h1 class="page-title">Modifier mon profil</h1>
 
+    <?php $utilisateur = $medecin; require __DIR__ . '/identiteViewModif.php'; ?>
+
     <!-- Spécialités -->
     <div class="card">
         <h3>Mes spécialités</h3>
