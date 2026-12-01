@@ -17,16 +17,19 @@ class HopitalRepository
      *
      * @return hopital[]
      */
-    public function findAll()
+    public function findAll(): array
     {
-        $sql = "SELECT * FROM Hopital";
+        $sql = "SELECT * FROM Hopital
+            ORDER BY nom_hopital ASC";
+
         $stmt = $this->connexionBdd->query($sql);
 
         $hopitaux = [];
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $hopitaux[] = new hopital(
-                $row['id_hopital'],
+
+            $hopitaux[] = new Hopital(
+                (int) $row['id_hopital'],
                 $row['nom_hopital'],
                 $row['commune']
             );
@@ -41,19 +44,20 @@ class HopitalRepository
      * @param $id_hopital
      * @return hopital|null
      */
-    public function findById($id_hopital)
+    public function findById(int $idHopital): ?Hopital
     {
         $sql = "SELECT * FROM Hopital
-                WHERE id_hopital = :id_hopital";
+            WHERE id_hopital = :id";
 
         $stmt = $this->connexionBdd->prepare($sql);
-        $stmt->execute(['id_hopital' => $id_hopital]);
+
+        $stmt->execute(['id' => $idHopital]);
 
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($row) {
-            return new hopital(
-                $row['id_hopital'],
+            return new Hopital(
+                (int) $row['id_hopital'],
                 $row['nom_hopital'],
                 $row['commune']
             );
@@ -67,16 +71,15 @@ class HopitalRepository
      *
      * @param hopital $hopital
      */
-    public function create($hopital)
+    public function create(Hopital $hopital): void
     {
-        $sql = "INSERT INTO Hopital
-                (nom_hopital, commune)
-                VALUES (:nom_hopital, :commune)";
+        $sql = "INSERT INTO Hopital (nom_hopital, commune)
+            VALUES (:nom, :commune)";
 
         $stmt = $this->connexionBdd->prepare($sql);
 
         $stmt->execute([
-            'nom_hopital' => $hopital->getNom(),
+            'nom' => $hopital->getNom(),
             'commune' => $hopital->getCommune()
         ]);
     }
@@ -86,18 +89,18 @@ class HopitalRepository
      *
      * @param hopital $hopital
      */
-    public function update($hopital)
+    public function update(Hopital $hopital): void
     {
         $sql = "UPDATE Hopital
-                SET nom_hopital = :nom_hopital,
-                    commune = :commune
-                WHERE id_hopital = :id_hopital";
+            SET nom_hopital = :nom,
+                commune = :commune
+            WHERE id_hopital = :id";
 
         $stmt = $this->connexionBdd->prepare($sql);
 
         $stmt->execute([
-            'id_hopital' => $hopital->getIdHopital(),
-            'nom_hopital' => $hopital->getNom(),
+            'id' => $hopital->getIdHopital(),
+            'nom' => $hopital->getNom(),
             'commune' => $hopital->getCommune()
         ]);
     }
@@ -107,12 +110,25 @@ class HopitalRepository
      *
      * @param $id_hopital
      */
-    public function delete($id_hopital)
+    public function delete(int $idHopital): void
     {
         $sql = "DELETE FROM Hopital
-                WHERE id_hopital = :id_hopital";
+            WHERE id_hopital = :id";
 
         $stmt = $this->connexionBdd->prepare($sql);
-        $stmt->execute(['id_hopital' => $id_hopital]);
+
+        $stmt->execute(['id' => $idHopital]);
+    }
+    public function estUtilise(int $idHopital): bool
+    {
+        $sql = "SELECT COUNT(*)
+            FROM Exercer
+            WHERE ref_hopital = :id";
+
+        $stmt = $this->connexionBdd->prepare($sql);
+
+        $stmt->execute(['id' => $idHopital]);
+
+        return (int) $stmt->fetchColumn() > 0;
     }
 }
