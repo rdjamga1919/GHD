@@ -32,7 +32,7 @@ $idOffre = filter_var($_POST['id_offre'] ?? null, FILTER_VALIDATE_INT);
 $pageFormulaire = '../../public/postuler.php' . (($idOffre !== false && $idOffre > 0) ? '?id=' . $idOffre : '');
 try {
     $etudiant = (new EtudiantRepository())->findById($idUtilisateur);
-    if ($etudiant === null || !$etudiant->estValide()) {
+    if ($etudiant === null || !$etudiant->estActif()) {
         http_response_code(403);
         exit('Accès refusé.');
     }

@@ -13,10 +13,18 @@ class Etudiant extends Utilisateur
         ?int $id_utilisateur, string $nom, string $prenom, string $email, string $mot_de_Passe,
         string $formation, int $ref_etablissement,
         ?string $cv_etudiant = null, ?int $id_etudiant = null,
-        bool $est_valide = false, ?string $date_creation = null
-    ) {
-        parent::__construct($id_utilisateur, $nom, $prenom, $email, $mot_de_Passe, 'etudiant', $est_valide, $date_creation);
-        $this->formation = $formation;
+        string $statut = 'en_attente',
+        ?string $date_creation = null    ) {
+        parent::__construct(
+            $id_utilisateur,
+            $nom,
+            $prenom,
+            $email,
+            $mot_de_Passe,
+            'etudiant',
+            $statut,
+            $date_creation
+        );        $this->formation = $formation;
         $this->ref_etablissement = $ref_etablissement;
         $this->cv_etudiant = $cv_etudiant;
         $this->id_etudiant = $id_etudiant;

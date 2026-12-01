@@ -1,6 +1,4 @@
 <?php
-ob_start();
-
 session_start();
 
 require_once __DIR__ . '/../src/inclues/authentification.php';
@@ -22,7 +20,7 @@ $resultats = [];
 foreach ($utilisateurs as $utilisateur) {
 
     // Ne pas afficher les comptes non validés
-    if (!$utilisateur->estValide()) {
+    if (!$utilisateur->estActif()) {
         continue;
     }
 
