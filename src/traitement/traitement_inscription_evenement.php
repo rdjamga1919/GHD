@@ -34,7 +34,7 @@ $pageEvenement = ($idEvenement !== false && $idEvenement > 0)
 
 try {
     $utilisateur = (new UtilisateurRepository())->findById($idUtilisateur);
-    if ($utilisateur === null || !$utilisateur->estValide()) {
+    if ($utilisateur === null || !$utilisateur->estActif()) {
         http_response_code(403);
         exit('Accès refusé.');
     }

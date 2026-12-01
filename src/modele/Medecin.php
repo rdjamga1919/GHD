@@ -10,9 +10,19 @@ class Medecin extends Utilisateur
     public function __construct(
         ?int $idUtilisateur, string $nom, string $prenom, string $email, string $motDePasse,
         string $numeroRpps, ?int $idMedecin = null,
-        bool $estValide = false, ?string $dateCreation = null
+        string $statut = 'en_attente',
+        ?string $dateCreation = null
     ) {
-        parent::__construct($idUtilisateur, $nom, $prenom, $email, $motDePasse, 'medecin', $estValide, $dateCreation);
+        parent::__construct(
+            $idUtilisateur,
+            $nom,
+            $prenom,
+            $email,
+            $motDePasse,
+            'medecin',
+            $statut,
+            $dateCreation
+        );
         $this->numeroRpps = $numeroRpps;
         $this->idMedecin = $idMedecin;
     }

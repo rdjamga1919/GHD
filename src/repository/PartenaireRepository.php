@@ -22,8 +22,7 @@ class PartenaireRepository
         return new Partenaire(
             (int) $row['id_utilisateur'], $row['nom'], $row['prenom'], $row['email'], $row['mot_de_passe'],
             $row['poste'], (int) $row['ref_entreprise'], (int) $row['id_partenaire'],
-            (bool) $row['est_valide'], $row['date_creation']
-        );
+            $row['statut'], $row['date_creation']        );
     }
 
     public function findAll(): array
@@ -43,7 +42,7 @@ class PartenaireRepository
     public function getPartenairesParEntreprise(int $idEntreprise): array
     {
         $stmt = $this->connexionBdd->prepare(
-            self::SELECT . ' WHERE p.ref_entreprise = :entreprise AND u.est_valide = 1
+            self::SELECT . ' WHERE p.ref_entreprise = :entreprise AND u.statut = "actif"
                              ORDER BY u.nom, u.prenom'
         );
         $stmt->bindValue(':entreprise', $idEntreprise, PDO::PARAM_INT);

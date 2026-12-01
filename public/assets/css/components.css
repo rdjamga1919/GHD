@@ -666,3 +666,156 @@
     box-shadow: none;
     color: var(--primary);
 }
+/* =========================================
+   ADMINISTRATION
+   ========================================= */
+
+/* Filtres */
+
+.admin-filtres {
+    padding: var(--space-lg, 24px);
+    margin-top: var(--space-lg, 24px);
+    margin-bottom: var(--space-xl, 32px);
+}
+
+.admin-filtres-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.admin-filtres-champs {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: end;
+}
+
+.admin-filtres .form-group {
+    min-width: 0;
+}
+
+.admin-filtres .form-control {
+    height: 46px;
+    min-height: 46px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.admin-filtres-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+
+/* Tableaux administratifs */
+
+.table-admin {
+    min-width: 900px;
+}
+
+.table-admin th {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.table-admin td {
+    padding: 14px 16px;
+    font-size: 13px;
+}
+
+.table-admin .btn {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: var(--radius-md);
+}
+
+.table-admin .actions {
+    white-space: nowrap;
+}
+
+.table-admin .actions form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.table-admin .actions > a {
+    margin-right: 4px;
+}
+
+
+/* Variantes de statut */
+
+.tag--danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.tag--actif {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.tag--en_attente {
+    background: var(--warning-bg);
+    color: var(--warning);
+}
+
+.tag--bloque {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+
+/* Boutons administratifs */
+
+.btn-warning {
+    background: var(--warning-bg);
+    border-color: var(--warning);
+    color: var(--warning);
+    box-shadow: none;
+}
+
+.btn-warning:hover {
+    background: var(--warning);
+    border-color: var(--warning);
+    color: #fff;
+}
+
+
+/* Responsive administration */
+
+@media (max-width: 900px) {
+
+    .admin-filtres-champs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-champ-recherche {
+        grid-column: 1 / -1;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .admin-filtres {
+        padding: 16px;
+        margin-bottom: 24px;
+    }
+
+    .admin-filtres-champs {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .admin-filtres-actions .btn {
+        flex: 1;
+    }
+
+}

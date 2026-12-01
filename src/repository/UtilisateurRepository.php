@@ -21,7 +21,7 @@ class UtilisateurRepository
             $row['email'],
             $row['mot_de_passe'],
             $row['role'],
-            (bool) $row['est_valide'],
+            $row['statut'],
             $row['date_creation']
         );
     }
@@ -51,35 +51,30 @@ class UtilisateurRepository
     public function insert(Utilisateur $u): int
     {
         $stmt = $this->connexionBdd->prepare(
-            'INSERT INTO Utilisateur (nom, prenom, email, mot_de_passe, role, est_valide)
-             VALUES (:nom, :prenom, :email, :mdp, :role, :valide)'
+            'INSERT INTO Utilisateur
+            (nom, prenom, email, mot_de_passe, role, statut)
+         VALUES
+            (:nom, :prenom, :email, :mdp, :role, :statut)'
         );
+
         $stmt->execute([
             'nom'    => $u->getNom(),
             'prenom' => $u->getPrenom(),
             'email'  => $u->getEmail(),
-            'mdp'    => password_hash($u->getMotDePasse(), PASSWORD_DEFAULT),
+            'mdp'    => password_hash(
+                $u->getMotDePasse(),
+                PASSWORD_DEFAULT
+            ),
             'role'   => $u->getRole(),
-            'valide' => (int) $u->estValide(),
+            'statut' => $u->getStatut()
         ]);
+
         return (int) $this->connexionBdd->lastInsertId();
     }
 
     public function update(Utilisateur $u): void
     {
-        $stmt = $this->connexionBdd->prepare(
-            'UPDATE Utilisateur
-             SET nom = :nom, prenom = :prenom, email = :email, role = :role, est_valide = :valide
-             WHERE id_utilisateur = :id'
-        );
-        $stmt->execute([
-            'nom'    => $u->getNom(),
-            'prenom' => $u->getPrenom(),
-            'email'  => $u->getEmail(),
-            'role'   => $u->getRole(),
-            'valide' => (int) $u->estValide(),
-            'id'     => $u->getIdUtilisateur(),
-        ]);
+        $this->modifierUtilisateur($u);
     }
 
     public function modifierUtilisateur(Utilisateur $utilisateur): void
@@ -124,7 +119,149 @@ class UtilisateurRepository
 
     public function getUtilisateursEnAttente(): array
     {
-        $stmt = $this->connexionBdd->query('SELECT * FROM Utilisateur WHERE est_valide = 0');
+        $stmt = $this->connexionBdd->query(
+            "SELECT * FROM Utilisateur
+         WHERE statut = 'en_attente'"
+        );
+
         return array_map([$this, 'hydrate'], $stmt->fetchAll());
     }
+    public function getUtilisateursActif(): array
+    {
+        $stmt = $this->connexionBdd->query(
+            "SELECT * FROM Utilisateur
+         WHERE statut = 'actif'"
+        );
+
+        return array_map([$this, 'hydrate'], $stmt->fetchAll());
+    }
+
+    public function getUtilisateursBloques(): array
+    {
+        $stmt = $this->connexionBdd->query(
+            "SELECT * FROM Utilisateur
+         WHERE statut = 'bloque'"
+        );
+
+        return array_map([$this, 'hydrate'], $stmt->fetchAll());
+    }
+//    public function bloquerUtilisateur(int $idUtilisateur){
+//        $mdpTemporaire = bin2hex(random_bytes(16));
+//        $mdpHash = password_hash($mdpTemporaire, PASSWORD_DEFAULT);
+//        $sql = "UPDATE utilisateur
+//            SET etat_du_compte = 'bloqué', mdp = :mdp
+//            WHERE id_utilisateur = :id_utilisateur";
+//        $req = $this->connexionBdd->prepare($sql);
+//        $req->bindValue(':mdp', $mdpHash);
+//        $req->bindValue(':id_utilisateur', $idUtilisateur, PDO::PARAM_INT);
+//        $req->execute();
+//    }
+
+    private function modifierStatut(
+        int $idUtilisateur,
+        string $ancienStatut,
+        string $nouveauStatut
+    ): bool
+    {
+        $stmt = $this->connexionBdd->prepare(
+            "UPDATE Utilisateur
+         SET statut = :nouveauStatut
+         WHERE id_utilisateur = :id
+         AND statut = :ancienStatut
+         AND role != 'gestionnaire'"
+        );
+
+        $stmt->execute([
+            'nouveauStatut' => $nouveauStatut,
+            'ancienStatut'  => $ancienStatut,
+            'id'            => $idUtilisateur
+        ]);
+
+        return $stmt->rowCount() === 1;
+    }
+    public function validerInscription(int $idUtilisateur): bool
+    {
+        return $this->modifierStatut(
+            $idUtilisateur,
+            'en_attente',
+            'actif'
+        );
+    }
+
+    public function bloquerUtilisateur(int $idUtilisateur): bool
+    {
+        return $this->modifierStatut(
+            $idUtilisateur,
+            'actif',
+            'bloque'
+        );
+    }
+
+    public function debloquerUtilisateur(int $idUtilisateur): bool
+    {
+        return $this->modifierStatut(
+            $idUtilisateur,
+            'bloque',
+            'actif'
+        );
+    }
+
+    public function refuserInscription(int $idUtilisateur): bool
+    {
+        $stmt = $this->connexionBdd->prepare(
+            "DELETE FROM Utilisateur
+         WHERE id_utilisateur = :id
+         AND statut = 'en_attente'
+         AND role != 'gestionnaire'"
+        );
+
+        $stmt->execute(['id' => $idUtilisateur]);
+
+        return $stmt->rowCount() === 1;
+    }
+    public function rechercherUtilisateurs(
+        string $recherche = '',
+        string $role = '',
+        string $statut = ''
+    ): array
+    {
+        $sql = "SELECT * FROM Utilisateur WHERE 1 = 1";
+        $parametres = [];
+
+        if ($recherche !== '') {
+            $sql .= " AND (
+            nom LIKE :nom
+            OR prenom LIKE :prenom
+            OR email LIKE :email
+        )";
+
+            $parametres['nom'] = '%' . $recherche . '%';
+            $parametres['prenom'] = '%' . $recherche . '%';
+            $parametres['email'] = '%' . $recherche . '%';
+        }
+
+        if ($role !== '') {
+            $sql .= " AND role = :role";
+            $parametres['role'] = $role;
+        }
+
+        if ($statut !== '') {
+            $sql .= " AND statut = :statut";
+            $parametres['statut'] = $statut;
+        }
+
+        $sql .= " ORDER BY nom ASC, prenom ASC";
+
+        $stmt = $this->connexionBdd->prepare($sql);
+        $stmt->execute($parametres);
+
+        $utilisateurs = [];
+
+        foreach ($stmt->fetchAll() as $row) {
+            $utilisateurs[] = $this->hydrate($row);
+        }
+
+        return $utilisateurs;
+    }
+
 }
