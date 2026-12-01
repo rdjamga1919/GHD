@@ -12,6 +12,8 @@
 
     <h1 class="page-title">Modifier mon profil</h1>
 
+    <?php $utilisateur = $medecin; require __DIR__ . '/identiteViewModif.php'; ?>
+
     <!-- Spécialités -->
     <div class="card">
         <h3>Mes spécialités</h3>
@@ -160,6 +162,7 @@
 
     <p class="space-before-lg">
         <a href="profil.php" class="btn btn-ghost">← Retour à mon profil</a>
+        <a href="index.php" class="btn btn-ghost">← Retour à l'accueil</a>
     </p>
 
 <?php endif; ?>

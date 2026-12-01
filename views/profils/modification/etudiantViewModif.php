@@ -10,6 +10,8 @@
 
 <h1 class="page-title">Modifier mon profil étudiant</h1>
 
+<?php $utilisateur = $etudiant; require __DIR__ . '/identiteViewModif.php'; ?>
+
 <div class="card">
     <form method="post">
 
@@ -49,4 +51,5 @@
 
 <p>
     <a href="profil.php" class="btn btn-ghost">← Retour à mon profil</a>
+    <a href="index.php" class="btn btn-ghost">← Retour à l'accueil</a>
 </p>

@@ -10,6 +10,8 @@
     </div>
 <?php endif; ?>
 
+<?php $utilisateur = $partenaire; require __DIR__ . '/identiteViewModif.php'; ?>
+
 <div class="card">
     <form action="modifier_profil.php" method="POST">
 
@@ -44,4 +46,5 @@
 
 <p>
     <a href="profil.php" class="btn btn-ghost">← Retour à mon profil</a>
+    <a href="index.php" class="btn btn-ghost">← Retour à l'accueil</a>
 </p>
