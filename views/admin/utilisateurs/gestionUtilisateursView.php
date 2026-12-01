@@ -197,7 +197,7 @@
                     <td class="actions">
 
                         <a class="btn btn-secondary"
-                           href="DetailUtilisateur.php?id=<?= (int) $compte->getIdUtilisateur() ?>">
+                           href="DetailUtilisateurs.php?id=<?= (int) $compte->getIdUtilisateur() ?>">
                             Consulter
                         </a>
 

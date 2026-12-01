@@ -1,19 +1,18 @@
-<h1 class="page-title">
-    Spécialités médicales
-</h1>
+<div class="card" id="specialites">
 
-<p>
-    Consultez les spécialités médicales référencées
-    dans le réseau hospitalo-universitaire.
-</p>
+    <div class="split">
 
-<div class="card admin-filtres">
+        <h2 class="card-title">
+            Spécialités médicales
+        </h2>
 
-    <h2 class="card-title">
-        Liste des spécialités (<?= count($specialites) ?>)
-    </h2>
+        <span class="tag">
+            <?= count($specialites) ?> spécialités
+        </span>
 
-    <?php if ($erreurChargement): ?>
+    </div>
+
+    <?php if ($erreurSpecialites): ?>
 
         <div class="alert alert-error">
             Impossible de charger les spécialités.
@@ -25,13 +24,12 @@
 
     <?php else: ?>
 
-        <div class="table-wrap">
+        <div class="table-wrap referentiel-table">
 
             <table class="table">
 
                 <thead>
                 <tr>
-                    <th>Identifiant</th>
                     <th>Spécialité</th>
                     <th>Médecins rattachés</th>
                 </tr>
@@ -42,10 +40,6 @@
                 <?php foreach ($specialites as $specialite): ?>
 
                     <tr>
-
-                        <td>
-                            <?= (int) $specialite['id_specialite'] ?>
-                        </td>
 
                         <td>
                             <?= htmlspecialchars(

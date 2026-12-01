@@ -82,7 +82,7 @@ $_SESSION['role'] =
 // Redirection
 
 $destination = $utilisateur->getRole() === 'gestionnaire'
-    ? '/GHD/public/admin/GestionUtilisateurs.php'
+    ? '/GHD/public/admin/dashboard.php'
     : '/GHD/public/profil.php';
 
 header('Location: ' . $destination, true, 303);

@@ -819,3 +819,105 @@
     }
 
 }
+
+/* =========================================
+   ADMINISTRATION - Tableau de bord
+   ========================================= */
+
+.admin-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    min-width: 0;
+}
+
+.admin-dashboard-heading {
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.admin-dashboard-heading p {
+    color: var(--text-muted);
+    margin-top: 8px;
+}
+
+.admin-dashboard-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Indicateurs */
+
+.admin-dashboard .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.stat-card--utilisateurs_actifs .stat-value {
+    color: var(--success);
+}
+
+.stat-card--a_valider .stat-value {
+    color: var(--warning);
+}
+
+.stat-card--utilisateurs_bloques .stat-value {
+    color: var(--danger);
+}
+
+/* Référentiels médicaux */
+
+.admin-referentiels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+}
+
+.admin-referentiels .card {
+    min-width: 0;
+}
+
+.admin-referentiels .table {
+    min-width: 100%;
+}
+
+.referentiel-table {
+    max-height: 420px;
+    overflow: auto;
+}
+
+.referentiel-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface-soft);
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+
+    .admin-referentiels {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-dashboard .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .admin-dashboard .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-dashboard {
+        gap: 24px;
+    }
+
+}
