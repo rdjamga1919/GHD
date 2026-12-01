@@ -110,4 +110,24 @@ class SpecialiteRepository
         $stmt = $this->connexionBdd->prepare($sql);
         $stmt->execute(['id_specialite' => $id_specialite]);
     }
+    public function findAllAvecNombreMedecins(): array
+    {
+        $sql = "
+        SELECT
+            s.id_specialite,
+            s.libelle_specialite,
+            COUNT(DISTINCT p.ref_medecin) AS nombre_medecins
+        FROM Specialite s
+        LEFT JOIN Posseder p
+            ON s.id_specialite = p.ref_specialite
+        GROUP BY
+            s.id_specialite,
+            s.libelle_specialite
+        ORDER BY s.libelle_specialite ASC
+    ";
+
+        $stmt = $this->connexionBdd->query($sql);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

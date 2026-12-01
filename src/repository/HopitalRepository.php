@@ -131,4 +131,27 @@ class HopitalRepository
 
         return (int) $stmt->fetchColumn() > 0;
     }
+
+    public function findAllAvecNombreMedecins(): array
+    {
+        $sql = "
+        SELECT
+            h.id_hopital,
+            h.nom_hopital,
+            h.commune,
+            COUNT(DISTINCT e.ref_medecin) AS nombre_medecins
+        FROM Hopital h
+        LEFT JOIN Exercer e
+            ON h.id_hopital = e.ref_hopital
+        GROUP BY
+            h.id_hopital,
+            h.nom_hopital,
+            h.commune
+        ORDER BY h.nom_hopital ASC
+    ";
+
+        $stmt = $this->connexionBdd->query($sql);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
