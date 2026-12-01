@@ -21,7 +21,7 @@ CREATE TABLE Utilisateur (
     mot_de_passe     VARCHAR(255) NOT NULL,
     date_creation    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     role             ENUM('etudiant', 'medecin', 'partenaire', 'gestionnaire') NOT NULL,
-    est_valide       TINYINT(1) NOT NULL DEFAULT 0,
+    statut           ENUM('en_attente', 'actif', 'bloque'),
     UNIQUE KEY uq_utilisateur_email (email)
 ) ENGINE=InnoDB;
 

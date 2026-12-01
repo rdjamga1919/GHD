@@ -1,101 +1,233 @@
 <?php
 
-session_start();
-
 require_once __DIR__ . '/../../inclues/authentification.php';
-require_once __DIR__ . '/../../bdd/Bdd.php';
+require_once __DIR__ . '/../../repository/UtilisateurRepository.php';
 
-// Corriger ici la destination MAMP sans modifier le helper partagé.
-if (!isLoggedIn()) {
-    header('Location: /GHD/public/connexion.php');
-    exit;
-}
 requireRole('gestionnaire');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /GHD/public/admin/GestionUtilisateurs.php');
+$utilisateurs = [];
+$erreurChargement = false;
+
+$libellesRole = [
+    'etudiant' => 'Étudiant',
+    'medecin' => 'Médecin',
+    'partenaire' => 'Partenaire',
+    'gestionnaire' => 'Gestionnaire'
+];
+
+$libellesStatut = [
+    'actif' => 'Actif',
+    'en_attente' => 'En attente',
+    'bloque' => 'Bloqué'
+];
+
+// Génération du jeton CSRF
+if (empty($_SESSION['csrf_gestion_utilisateurs'])) {
+    $_SESSION['csrf_gestion_utilisateurs'] =
+        bin2hex(random_bytes(32));
+}
+
+$csrf = $_SESSION['csrf_gestion_utilisateurs'];
+
+// Redirection avec un message
+function retourGestionUtilisateurs(
+    string $message,
+    string $type
+): void
+{
+    $_SESSION['message'] = $message;
+    $_SESSION['messageType'] = $type;
+
+    header('Location: GestionUtilisateurs.php', true, 303);
     exit;
 }
 
-$csrfToken = $_POST['csrf_token'] ?? null;
-$csrfSession = $_SESSION['csrf_gestion_utilisateurs'] ?? null;
-if (!is_string($csrfToken) || !is_string($csrfSession) || $csrfSession === '' ||
-    !hash_equals($csrfSession, $csrfToken)) {
-    http_response_code(403);
-    exit('Requête invalide : veuillez recharger la page.');
-}
+// ==========================================
+// POST : Gestion des comptes
+// ==========================================
 
-$idUtilisateur = filter_var($_POST['id_utilisateur'] ?? null, FILTER_VALIDATE_INT,
-    ['options' => ['min_range' => 1]]);
-$action = $_POST['action'] ?? '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-if ($idUtilisateur === false || !in_array($action, ['valider', 'refuser'], true)) {
-    $_SESSION['message'] = 'Requête invalide.';
-    $_SESSION['messageType'] = 'error';
-    header('Location: /GHD/public/admin/GestionUtilisateurs.php');
-    exit;
-}
+    // Vérification CSRF
+    $csrfToken = $_POST['csrf_token'] ?? '';
 
-try {
-    $database = (new Bdd())->getConnexionBdd();
-} catch (PDOException $exception) {
-    error_log('[GDH][gestion-utilisateurs] Echec de la connexion BDD pour une action.');
-    $_SESSION['message'] = 'Impossible de se connecter à la base de données.';
-    $_SESSION['messageType'] = 'error';
-    header('Location: /GHD/public/admin/GestionUtilisateurs.php');
-    exit;
-}
+    if (!is_string($csrfToken)
+        || !hash_equals($csrf, $csrfToken)) {
 
-try {
-    $statement = $database->prepare("
-        SELECT nom, prenom
-        FROM Utilisateur
-        WHERE id_utilisateur = :id AND est_valide = 0
-    ");
-    $statement->execute(['id' => $idUtilisateur]);
-    $compte = $statement->fetch();
-
-    if ($compte === false) {
-        $_SESSION['message'] = "Ce compte n'existe plus ou a déjà été traité.";
-        $_SESSION['messageType'] = 'error';
-        header('Location: /GHD/public/admin/GestionUtilisateurs.php');
-        exit;
+        http_response_code(403);
+        exit('Requête invalide.');
     }
 
-    $nomComplet = $compte['prenom'] . ' ' . $compte['nom'];
+    // Récupération de l'action et de l'identifiant
+    $action = $_POST['action'] ?? '';
 
-    if ($action === 'valider') {
-        $statement = $database->prepare("
-            UPDATE Utilisateur SET est_valide = 1 WHERE id_utilisateur = :id AND est_valide = 0
-        ");
-        $statement->execute(['id' => $idUtilisateur]);
+    $idUtilisateur = filter_var(
+        $_POST['id_utilisateur'] ?? '',
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    );
 
-        if ($statement->rowCount() === 1) {
-            $_SESSION['message'] = "Le compte de {$nomComplet} a été validé.";
-            $_SESSION['messageType'] = 'success';
-        } else {
-            $_SESSION['message'] = "Ce compte n'existe plus ou a déjà été traité.";
-            $_SESSION['messageType'] = 'error';
-        }
-    } else {
-        $statement = $database->prepare("
-            DELETE FROM Utilisateur WHERE id_utilisateur = :id AND est_valide = 0
-        ");
-        $statement->execute(['id' => $idUtilisateur]);
-
-        if ($statement->rowCount() === 1) {
-            $_SESSION['message'] = "Le compte de {$nomComplet} a été refusé.";
-            $_SESSION['messageType'] = 'success';
-        } else {
-            $_SESSION['message'] = "Ce compte n'existe plus ou a déjà été traité.";
-            $_SESSION['messageType'] = 'error';
-        }
+    if ($idUtilisateur === false) {
+        retourGestionUtilisateurs(
+            'Identifiant invalide.',
+            'error'
+        );
     }
-} catch (PDOException $exception) {
-    error_log('[GDH][gestion-utilisateurs] Echec de la lecture ou du traitement du compte.');
-    $_SESSION['message'] = "Une erreur est survenue lors du traitement du compte.";
-    $_SESSION['messageType'] = 'error';
+
+    // Vérifier que l'action est autorisée
+    if (!in_array(
+        $action,
+        ['valider', 'refuser', 'bloquer', 'debloquer'],
+        true
+    )) {
+        retourGestionUtilisateurs(
+            'Action non autorisée.',
+            'error'
+        );
+    }
+
+    try {
+
+        $repository = new UtilisateurRepository();
+
+        $utilisateur = $repository->findById($idUtilisateur);
+
+        // Vérifier que le compte existe
+        if ($utilisateur === null) {
+            retourGestionUtilisateurs(
+                'Utilisateur introuvable.',
+                'error'
+            );
+        }
+
+        // Protéger les gestionnaires
+        if ($utilisateur->getRole() === 'gestionnaire') {
+            retourGestionUtilisateurs(
+                'Action interdite sur un gestionnaire.',
+                'error'
+            );
+        }
+
+        $nomComplet = $utilisateur->getPrenom()
+            . ' '
+            . $utilisateur->getNom();
+
+        // Exécuter l'action
+        switch ($action) {
+
+            case 'valider':
+
+                $resultat = $repository
+                    ->validerInscription($idUtilisateur);
+
+                $message = "Le compte de $nomComplet a été validé.";
+
+                break;
+
+            case 'refuser':
+
+                $resultat = $repository
+                    ->refuserInscription($idUtilisateur);
+
+                $message = "L'inscription de $nomComplet a été refusée et supprimée.";
+
+                break;
+
+            case 'bloquer':
+
+                $resultat = $repository
+                    ->bloquerUtilisateur($idUtilisateur);
+
+                $message = "Le compte de $nomComplet a été bloqué.";
+
+                break;
+
+            case 'debloquer':
+
+                $resultat = $repository
+                    ->debloquerUtilisateur($idUtilisateur);
+
+                $message = "Le compte de $nomComplet a été débloqué.";
+
+                break;
+        }
+
+        if ($resultat) {
+            retourGestionUtilisateurs($message, 'success');
+        }
+
+        retourGestionUtilisateurs(
+            'Action impossible pour le statut actuel du compte.',
+            'error'
+        );
+
+    } catch (PDOException $exception) {
+
+        error_log('[GHD][ADMIN] Erreur de gestion du compte.');
+
+        retourGestionUtilisateurs(
+            'Une erreur est survenue.',
+            'error'
+        );
+    }
 }
 
-header('Location: /GHD/public/admin/GestionUtilisateurs.php');
-exit;
+// ==========================================
+// GET : Recherche et filtres
+// ==========================================
+
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    http_response_code(405);
+    header('Allow: GET, POST');
+    exit('Méthode non autorisée.');
+}
+
+$recherche = $_GET['recherche'] ?? '';
+$role = $_GET['role'] ?? '';
+$statut = $_GET['statut'] ?? '';
+
+$recherche = is_string($recherche)
+    ? trim($recherche)
+    : '';
+
+$role = is_string($role) ? $role : '';
+$statut = is_string($statut) ? $statut : '';
+
+// Vérification du rôle
+if (!array_key_exists($role, $libellesRole)) {
+    $role = '';
+}
+
+// Vérification du statut
+if (!array_key_exists($statut, $libellesStatut)) {
+    $statut = '';
+}
+
+// Récupération des utilisateurs
+try {
+
+    $repository = new UtilisateurRepository();
+
+    $utilisateurs = $repository->rechercherUtilisateurs(
+        $recherche,
+        $role,
+        $statut
+    );
+
+} catch (PDOException $exception) {
+
+    $erreurChargement = true;
+
+    http_response_code(503);
+
+    error_log('[GHD][ADMIN] Erreur de chargement.');
+}
+
+// Récupération des messages
+$message = $_SESSION['message'] ?? '';
+$messageType = $_SESSION['messageType'] ?? '';
+
+unset(
+    $_SESSION['message'],
+    $_SESSION['messageType']
+);

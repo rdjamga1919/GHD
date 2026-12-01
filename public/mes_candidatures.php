@@ -13,8 +13,7 @@ requireRole('etudiant');
 // L'étudiant est celui de la session, confirmé en BDD.
 $idUtilisateur = (int) $_SESSION['utilisateur_id'];
 $etudiant = (new EtudiantRepository())->findById($idUtilisateur);
-if ($etudiant === null || !$etudiant->estValide()) {
-    http_response_code(403);
+if ($etudiant === null || !$etudiant->estActif()) {    http_response_code(403);
     exit('Accès refusé.');
 }
 
