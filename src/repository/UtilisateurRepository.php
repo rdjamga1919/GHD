@@ -219,12 +219,7 @@ class UtilisateurRepository
 
         return $stmt->rowCount() === 1;
     }
-    public function rechercherUtilisateurs(
-        string $recherche = '',
-        string $role = '',
-        string $statut = ''
-    ): array
-    {
+    public function rechercherUtilisateurs(string $recherche = '',string $role = '', string $statut = ''): array{
         $sql = "SELECT * FROM Utilisateur WHERE 1 = 1";
         $parametres = [];
 
@@ -264,4 +259,108 @@ class UtilisateurRepository
         return $utilisateurs;
     }
 
+    /**
+     * Invalide les jetons actifs précédents puis enregistre le hash du nouveau jeton.
+     *
+     * @param int $idUtilisateur
+     * @param string $tokenHash
+     * @param string $dateExpiration
+     * @return bool
+     */
+    public function enregistrerJetonReinitialisation(int $idUtilisateur, string $tokenHash): bool
+    {
+        $this->connexionBdd->beginTransaction();
+
+        try {
+            $stmtInvalidate = $this->connexionBdd->prepare(
+                'UPDATE reinitialisation_mot_de_passe
+                 SET utilise_le = NOW()
+                 WHERE utilisateur_id = :id_utilisateur AND utilise_le IS NULL'
+            );
+            $stmtInvalidate->execute(['id_utilisateur' => $idUtilisateur]);
+
+            $stmtInsert = $this->connexionBdd->prepare(
+                'INSERT INTO reinitialisation_mot_de_passe (utilisateur_id, token_hash, date_expiration)
+     VALUES (:id_utilisateur, :token_hash, DATE_ADD(NOW(), INTERVAL 30 MINUTE))'
+            );
+
+            $stmtInsert->execute([
+                'id_utilisateur' => $idUtilisateur,
+                'token_hash' => $tokenHash,
+            ]);
+
+            $this->connexionBdd->commit();
+            return true;
+        } catch (Throwable $e) {
+            $this->connexionBdd->rollBack();
+            error_log('[UtilisateurRepository] Erreur enregistrement jeton : ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Recherche un jeton valide (non utilisé et non expiré).
+     *
+     * @param string $tokenHash
+     * @return array<string, mixed>|null
+     */
+    public function trouverJetonReinitialisationValide(string $tokenHash): ?array
+    {
+        $stmt = $this->connexionBdd->prepare(
+            'SELECT r.id, r.utilisateur_id, r.date_expiration, r.utilise_le, u.email
+             FROM reinitialisation_mot_de_passe r
+             INNER JOIN Utilisateur u ON u.id_utilisateur = r.utilisateur_id
+             WHERE r.token_hash = :token_hash
+               AND r.utilise_le IS NULL
+               AND r.date_expiration > NOW()
+             LIMIT 1'
+        );
+        $stmt->execute(['token_hash' => $tokenHash]);
+        $row = $stmt->fetch();
+
+        return $row ?: null;
+    }
+
+    /**
+     * Met à jour le mot de passe et invalide les jetons de réinitialisation associés.
+     *
+     * @param int $idUtilisateur
+     * @param int $idJeton
+     * @param string $nouveauMotDePasseHash
+     * @return bool
+     */
+    public function reinitialiserMotDePasseAvecJeton(int $idUtilisateur, int $idJeton, string $nouveauMotDePasseHash): bool
+    {
+        $this->connexionBdd->beginTransaction();
+
+        try {
+            $stmtToken = $this->connexionBdd->prepare(
+                'UPDATE reinitialisation_mot_de_passe
+                SET utilise_le = NOW()
+                WHERE id = :id_jeton
+                  AND utilisateur_id = :id_utilisateur
+                  AND utilise_le IS NULL
+                  AND date_expiration > NOW()'
+            );
+            $stmtToken->execute([
+                'id_utilisateur' => $idUtilisateur,
+                'id_jeton'       => $idJeton,
+            ]);
+
+            if ($stmtToken->rowCount() !== 1) {
+                $this->connexionBdd->rollBack();
+                return false;
+            }
+
+            $this->modifierMotDePasseUtilisateur($idUtilisateur, $nouveauMotDePasseHash);
+            $this->connexionBdd->commit();
+
+            return true;
+
+        } catch (Throwable $e) {
+            $this->connexionBdd->rollBack();
+            error_log('[UtilisateurRepository] Erreur réinitialisation mot de passe : ' . $e->getMessage());
+            return false;
+        }
+    }
 }
