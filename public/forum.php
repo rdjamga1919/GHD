@@ -1,6 +1,4 @@
 <?php
-// Les dépendances communes peuvent émettre des espaces avant les en-têtes.
-ob_start();
 require_once __DIR__ . '/../src/traitement/forum/outils_forum.php';
 require_once __DIR__ . '/../src/repository/CanalForumRepository.php';
 

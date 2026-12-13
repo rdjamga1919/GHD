@@ -7,7 +7,7 @@
 <?php if (!empty($erreurs)): ?>
     <div class="alert alert-error">
         <?php foreach ($erreurs as $message): ?>
-            <p><?= htmlspecialchars($message) ?></p>
+            <p><?= echapper($message) ?></p>
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
@@ -15,7 +15,7 @@
 <?php if (!empty($succes)): ?>
     <div class="alert alert-success">
         <?php foreach ($succes as $message): ?>
-            <p><?= htmlspecialchars($message) ?></p>
+            <p><?= echapper($message) ?></p>
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
