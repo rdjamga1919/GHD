@@ -5,6 +5,9 @@ require_once __DIR__ . '/../modele/Candidature.php';
 
 class CandidatureRepository
 {
+    /** Statuts pour lesquels un étudiant peut retirer sa candidature (« en_attente » : pas encore traitée). */
+    public const STATUTS_RETRAIT = ['en_attente'];
+
     private $connexionBdd;
 
     public function __construct()
@@ -142,5 +145,55 @@ class CandidatureRepository
         $req->execute();
 
         return $req->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Indique si l'étudiant a déjà postulé à cette offre.
+     */
+    public function candidatureExiste(int $idUtilisateur, int $idOffre): bool
+    {
+        $sql = "SELECT 1 FROM candidature
+                WHERE ref_utilisateur = :idUtilisateur AND ref_offre = :idOffre
+                LIMIT 1";
+        $req = $this->connexionBdd->prepare($sql);
+        $req->bindValue(':idUtilisateur', $idUtilisateur, PDO::PARAM_INT);
+        $req->bindValue(':idOffre', $idOffre, PDO::PARAM_INT);
+        $req->execute();
+        return (bool) $req->fetchColumn();
+    }
+
+    /**
+     * Candidature appartenant à cet étudiant, ou null si elle n'existe pas
+     * ou appartient à quelqu'un d'autre (les deux cas sont volontairement indiscernables).
+     */
+    public function getCandidatureDeEtudiant(int $idCandidature, int $idUtilisateur): ?array
+    {
+        $sql = "SELECT id_candidature, statut, ref_offre
+                FROM candidature
+                WHERE id_candidature = :idCandidature AND ref_utilisateur = :idUtilisateur";
+        $req = $this->connexionBdd->prepare($sql);
+        $req->bindValue(':idCandidature', $idCandidature, PDO::PARAM_INT);
+        $req->bindValue(':idUtilisateur', $idUtilisateur, PDO::PARAM_INT);
+        $req->execute();
+        $row = $req->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    /**
+     * Retire (supprime) la candidature d'un étudiant.
+     * La propriété ET le statut sont vérifiés dans la requête de suppression elle-même :
+     * on ne peut jamais supprimer la candidature d'un autre, ni une candidature déjà traitée.
+     *
+     * @return bool true si exactement une candidature a été supprimée
+     */
+    public function retirerCandidature(int $idCandidature, int $idUtilisateur): bool
+    {
+        $statuts = self::STATUTS_RETRAIT;
+        $marqueurs = implode(',', array_fill(0, count($statuts), '?'));
+        $sql = "DELETE FROM candidature
+                WHERE id_candidature = ? AND ref_utilisateur = ? AND statut IN ($marqueurs)";
+        $req = $this->connexionBdd->prepare($sql);
+        $req->execute(array_merge([$idCandidature, $idUtilisateur], $statuts));
+        return $req->rowCount() === 1;
     }
 }

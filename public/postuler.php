@@ -23,7 +23,9 @@ if ($offre === null) {
 }
 
 if ($offre['etat'] !== 'ouverte') {
-    exit("Cette offre est fermée.");
+    $_SESSION['flash'] = ['erreur', "Cette offre est fermée : vous ne pouvez plus postuler."];
+    header('Location: offre_detail.php?id=' . (int) $idOffre);
+    exit;
 }
 
 // Vérifier si l'étudiant a déjà postulé

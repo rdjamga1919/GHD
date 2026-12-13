@@ -4,6 +4,7 @@ session_start();
 
 require_once __DIR__ . '/../src/inclues/authentification.php';
 require_once __DIR__ . '/../src/repository/OffreRepository.php';
+require_once __DIR__ . '/../src/repository/CandidatureRepository.php';
 
 // Vérification que l'utilisateur est connecté
 requireLogin();
@@ -34,6 +35,20 @@ unset($_SESSION['flash']);
 $estProprietaire = $offre !== null
     && ($_SESSION['role'] ?? '') === 'partenaire'
     && (int) $offre['ref_utilisateur'] === (int) $_SESSION['utilisateur_id'];
+
+// Parcours étudiant : bouton « Postuler » et détection d'une candidature déjà envoyée
+$estEtudiant = hasRole('etudiant');
+$aDejaPostule = false;
+if ($offre !== null && $estEtudiant) {
+    try {
+        $aDejaPostule = (new CandidatureRepository())->candidatureExiste(
+            (int) $_SESSION['utilisateur_id'],
+            (int) $offre['id_offre']
+        );
+    } catch (PDOException $e) {
+        error_log('Erreur offre_detail (candidature) : ' . $e->getMessage());
+    }
+}
 
 // Inclusion de la vue associée pour l'affichage
 require __DIR__ . '/../views/layouts/header.php';

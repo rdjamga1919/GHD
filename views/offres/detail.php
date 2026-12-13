@@ -91,6 +91,19 @@
             </div>
         <?php endif; ?>
 
+        <?php if ($estEtudiant): ?>
+            <div class="actions-group">
+                <?php if (!$ouverte): ?>
+                    <p>Cette offre est fermée : les candidatures ne sont plus acceptées.</p>
+                <?php elseif ($aDejaPostule): ?>
+                    <span class="tag tag--success">Vous avez déjà postulé à cette offre</span>
+                    <a href="mes_candidatures.php" class="btn btn-ghost">Voir mes candidatures</a>
+                <?php else: ?>
+                    <a href="postuler.php?id=<?= (int) $offre['id_offre'] ?>" class="btn">Postuler</a>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
         </div>
 <?php endif; ?>
 
