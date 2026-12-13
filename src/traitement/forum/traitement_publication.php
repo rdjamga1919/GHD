@@ -1,19 +1,15 @@
 <?php
 // Le repository commun des canaux contient une sortie blanche avant <?php.
 // Isoler le chargement des dépendances pour préserver les en-têtes HTTP.
-ob_start();
-try {
     require_once __DIR__ . '/outils_forum.php';
     require_once __DIR__ . '/../../repository/PostForumRepository.php';
     require_once __DIR__ . '/../../repository/CanalForumRepository.php';
-} finally {
-    ob_end_clean();
-}
 
-const URL_LISTE_PUBLICATIONS = '/GHD/public/publications.php';
-const URL_DETAIL_PUBLICATION = '/GHD/public/publication.php';
-const URL_CREER_PUBLICATION = '/GHD/public/creer_publication.php';
-const URL_MODIFIER_PUBLICATION = '/GHD/public/modifier_publication.php';
+
+//const URL_LISTE_PUBLICATIONS = '/GHD/public/publications.php';
+//const URL_DETAIL_PUBLICATION = '/GHD/public/publication.php';
+//const URL_CREER_PUBLICATION = '/GHD/public/creer_publication.php';
+//const URL_MODIFIER_PUBLICATION = '/GHD/public/modifier_publication.php';
 const PUBLICATION_TITRE_MAX = 150;
 // TEXT MySQL : capacité en octets, y compris pour les caractères UTF-8.
 const PUBLICATION_CONTENU_MAX_OCTETS = 65535;

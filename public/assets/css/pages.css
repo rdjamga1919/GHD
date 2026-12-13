@@ -1053,3 +1053,65 @@
 .page-design_demo .demo-bar-medium { --h: 72px; }
 .page-design_demo .demo-bar-large { --h: 88px; }
 .page-design_demo .demo-bar-tall { --h: 138px; }
+/* =========================================
+   FORUM — Réponses aux publications
+   ========================================= */
+
+.forum-reponses {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.forum-reponses .reponse {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-ms);
+    min-width: 0;
+    padding-block: var(--space-md);
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.forum-reponses .reponse:last-child {
+    border-bottom: none;
+}
+
+.forum-reponses .reponse-entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.forum-reponses .reponse-date {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.forum-reponses .reponse-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.forum-reponses .reponse-actions form {
+    margin: 0;
+}
+
+.forum-reponses .reponses-vide {
+    padding: var(--space-lg);
+    color: var(--text-muted);
+    background: var(--surface-soft);
+    border-radius: var(--radius-md);
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .forum-reponses .reponse-entete {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

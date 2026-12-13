@@ -1,14 +1,17 @@
 <?php
-session_start();
-
-require_once __DIR__ . '/../src/inclues/authentification.php';
-require_once __DIR__ . '/../src/inclues/permissionsForum.php';
+require_once __DIR__ . '/../src/traitement/forum/outils_forum.php';
 require_once __DIR__ . '/../src/repository/ReponseForumRepository.php';
 
-exigerConnexion();
+exigerConnexionForum();
+
+// Traitement du formulaire
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require __DIR__ . '/../src/traitement/forum/traitement_reponse.php';
+    exit;
+}
 
 // 1. Vérifier l'identifiant de la publication (entier supérieur ou égal à 1)
-$idPost = filter_var($_GET['id_post'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$idPost = lireIdForum($_GET['id_post'] ?? null);
 
 // 2. Vérifier que la publication existe
 $reponseRepository = new ReponseForumRepository();
@@ -16,14 +19,14 @@ $publication = $idPost ? $reponseRepository->findPublication($idPost) : null;
 
 if ($publication === null) {
     $_SESSION['erreurs'] = ["Cette publication n'existe pas."];
-    header('Location: ' . URL_BASE . '/public/forum.php');
+    header('Location: ' . URL_LISTE_SECTIONS);
     exit;
 }
 
 // 3. Vérifier que l'utilisateur a le droit de répondre dans ce canal
 if (!peutLireCanal($publication['acces'])) {
     $_SESSION['erreurs'] = ["Vous n'avez pas accès à cette publication."];
-    header('Location: ' . URL_BASE . '/public/forum.php');
+    header('Location: ' . URL_LISTE_SECTIONS);
     exit;
 }
 
@@ -35,33 +38,27 @@ unset($_SESSION['erreurs'], $_SESSION['succes'], $_SESSION['valeurs']);
 
 $contenu = $valeurs['contenu'] ?? '';
 
-$active = 'forum';
+$routes = require __DIR__ . '/../config/routes.php';
+$pageTitle = 'Répondre à une publication';
+$activePage = 'forum';
+$bodyClass = 'forum-layout';
+require __DIR__ . '/../views/layouts/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Répondre – GDH</title>
-    <link rel="stylesheet" href="<?= URL_BASE ?>/ressources/css/forum_reponses.css">
-</head>
-<body>
 
-<?php include __DIR__ . '/../src/inclues/header.php'; ?>
+<div class="container forum-page forum-reponses">
 
-<main class="forum-reponses">
+    <h1 class="page-title">
+        Répondre à « <?= echapper($publication['titre']) ?> »
+    </h1>
 
-    <h1>Répondre à « <?= htmlspecialchars($publication['titre']) ?> »</h1>
-
-    <?php require __DIR__ . '/../views/forum/reponses/messagesView.php'; ?>
+    <?php require __DIR__ . '/../views/forum/reponses/messagesViews.php'; ?>
 
     <?php require __DIR__ . '/../views/forum/reponses/creerReponseView.php'; ?>
 
-    <a class="lien-retour" href="reponses.php?id_post=<?= (int) $idPost ?>">← Retour aux réponses</a>
+    <a class="lien-retour"
+       href="<?= echapper(URL_DETAIL_PUBLICATION . '?id=' . (int) $idPost . '#reponses-titre') ?>">
+        ← Retour à la publication
+    </a>
+</div>
 
-</main>
-
-<?php include __DIR__ . '/../src/inclues/footer.php'; ?>
-
-</body>
-</html>
+<?php require __DIR__ . '/../views/layouts/footer.php'; ?>

@@ -4,10 +4,7 @@
  * Le champ caché "action" du formulaire indique quoi faire : creer, modifier ou supprimer.
  */
 
-session_start();
-
-require_once __DIR__ . '/../../inclues/authentification.php';
-require_once __DIR__ . '/../../inclues/permissionsForum.php';
+require_once __DIR__ . '/outils_forum.php';
 require_once __DIR__ . '/../../repository/ReponseForumRepository.php';
 
 
@@ -18,18 +15,18 @@ require_once __DIR__ . '/../../repository/ReponseForumRepository.php';
 // Redirige vers une page, puis arrête le script
 function allerA(string $url): void
 {
-    header('Location: ' . $url);
+    header('Location: ' . $url, true, 303);
     exit;
 }
 
 function urlForum(): string
 {
-    return URL_BASE . '/public/forum.php';
+    return URL_LISTE_SECTIONS;
 }
 
 function urlPublication(int $idPost): string
 {
-    return URL_BASE . '/public/reponses.php?id_post=' . $idPost;
+    return URL_DETAIL_PUBLICATION . '?id=' . $idPost . '#reponses-titre';
 }
 
 // Lit un champ texte du formulaire (sans espaces au début et à la fin)
@@ -42,9 +39,9 @@ function lireTexte(string $nom): string
 }
 
 // Lit un identifiant du formulaire : un entier >= 1, sinon false
-function lireId(string $nom)
+function lireId(string $nom): ?int
 {
-    return filter_var($_POST[$nom] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    return lireIdForum($_POST[$nom] ?? null);
 }
 
 // Vérifie le contenu d'une réponse et retourne la liste des erreurs
@@ -84,10 +81,11 @@ function creerReponse(ReponseForumRepository $reponseRepository): void
         allerA(urlForum());
     }
 
-    $urlFormulaire = URL_BASE . '/public/creer_reponse.php?id_post=' . $idPost;
+    $urlFormulaire = URL_CREER_REPONSE . '?id_post=' . $idPost;
 
     // 3. Le contenu ne doit pas être vide
     $erreurs = verifierContenu($contenu);
+
     if (!empty($erreurs)) {
         $_SESSION['erreurs'] = $erreurs;
         $_SESSION['valeurs'] = ['contenu' => $contenu];
@@ -95,7 +93,7 @@ function creerReponse(ReponseForumRepository $reponseRepository): void
     }
 
     // 4. Enregistrement (l'auteur vient de la SESSION, jamais du formulaire)
-    $reponse = new ReponseForum(null, $idPost, $contenu, null, (int) $_SESSION['id_utilisateur']);
+    $reponse = new ReponseForum(null, $idPost, $contenu, null, (int) $_SESSION['utilisateur_id']);
 
     try {
         $reponseRepository->insert($reponse);
@@ -106,8 +104,11 @@ function creerReponse(ReponseForumRepository $reponseRepository): void
         allerA($urlFormulaire);
     }
 
-    $_SESSION['succes'] = ["Votre réponse a bien été publiée."];
-    allerA(urlPublication($idPost));
+    redirigerAvecMessageForum(
+        urlPublication($idPost),
+        'succes',
+        'Votre réponse a bien été publiée.'
+    );
 }
 
 function modifierReponse(ReponseForumRepository $reponseRepository): void
@@ -116,23 +117,38 @@ function modifierReponse(ReponseForumRepository $reponseRepository): void
     $contenu   = lireTexte('contenu');
 
     // 1. La réponse doit exister
-    $reponse = $idReponse ? $reponseRepository->findById($idReponse) : null;
+    $reponse = $idReponse
+        ? $reponseRepository->findById($idReponse)
+        : null;
+
     if ($reponse === null) {
         $_SESSION['erreurs'] = ["Cette réponse n'existe pas."];
         allerA(urlForum());
     }
 
+    // 2. L'utilisateur doit avoir accès au canal
+    $publication = $reponseRepository->findPublication(
+        (int) $reponse->getRefPost()
+    );
+
+    if ($publication === null || !peutLireCanal($publication['acces'])) {
+        $_SESSION['erreurs'] = ["Vous n'avez pas accès à cette publication."];
+        allerA(urlForum());
+    }
+
     $urlPublication = urlPublication((int) $reponse->getRefPost());
 
-    // 2. Seul l'auteur peut modifier sa réponse
+    // 3. Seul l'auteur peut modifier sa réponse
     if (!peutModifierReponse($reponse)) {
         $_SESSION['erreurs'] = ["Vous ne pouvez modifier que vos propres réponses."];
         allerA($urlPublication);
     }
 
-    $urlFormulaire = URL_BASE . '/public/modifier_reponse.php?id_reponse=' . $idReponse;
+    $urlFormulaire = URL_MODIFIER_REPONSE
+        . '?id_reponse=' . $idReponse;
 
-    // 3. Le contenu ne doit pas être vide
+
+    // 4. Le contenu ne doit pas être vide
     $erreurs = verifierContenu($contenu);
     if (!empty($erreurs)) {
         $_SESSION['erreurs'] = $erreurs;
@@ -140,7 +156,7 @@ function modifierReponse(ReponseForumRepository $reponseRepository): void
         allerA($urlFormulaire);
     }
 
-    // 4. Enregistrement
+    // 5. Enregistrement
     try {
         $reponse->setContenu($contenu);
         $reponseRepository->update($reponse);
@@ -168,13 +184,25 @@ function supprimerReponse(ReponseForumRepository $reponseRepository): void
 
     $urlPublication = urlPublication((int) $reponse->getRefPost());
 
-    // 2. Seul l'auteur ou le gestionnaire peut supprimer
+    // 2. L'utilisateur doit avoir accès au canal
+    $publication = $reponseRepository->findPublication(
+        (int) $reponse->getRefPost()
+    );
+
+    if ($publication === null || !peutLireCanal($publication['acces'])) {
+        $_SESSION['erreurs'] = ["Vous n'avez pas accès à cette publication."];
+        allerA(urlForum());
+    }
+
+    $urlPublication = urlPublication((int) $reponse->getRefPost());
+
+    // 3. Seul l'auteur ou le gestionnaire peut supprimer
     if (!peutSupprimerReponse($reponse)) {
         $_SESSION['erreurs'] = ["Vous ne pouvez supprimer que vos propres réponses."];
         allerA($urlPublication);
     }
 
-    // 3. Suppression
+    // 4. Suppression
     try {
         $reponseRepository->delete($idReponse);
         $_SESSION['succes'] = ["La réponse a été supprimée."];
@@ -192,7 +220,7 @@ function supprimerReponse(ReponseForumRepository $reponseRepository): void
    ------------------------------------------------------------------ */
 
 // Il faut être connecté
-exigerConnexion();
+exigerConnexionForum();
 
 // On accepte uniquement les formulaires envoyés en POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -200,8 +228,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Protection CSRF : le jeton du formulaire doit être le bon
-if (!verifierTokenCsrf($_POST['csrf_token'] ?? null)) {
-    $_SESSION['erreurs'] = ["Formulaire invalide ou expiré. Veuillez réessayer."];
+if (!verifierCsrfForum()) {
+    $_SESSION['erreurs'] = [
+        "Formulaire invalide ou expiré. Veuillez réessayer."
+    ];
     allerA(urlForum());
 }
 
