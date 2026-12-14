@@ -74,7 +74,7 @@ class MailService
      *
      * @return bool true si le serveur SMTP a accepté le message, false sinon.
      */
-    public function envoyer(string $destinataire, string $sujet, string $contenuHtml, ?string $contenuTexte = null): bool
+    public function envoyer(string $destinataire, string $sujet, string $contenuHtml, ?string $contenuTexte = null, ?string $repondreA = null): bool
     {
         $this->derniereErreur = null;
 
@@ -99,6 +99,10 @@ class MailService
         try {
             $mail = $this->creerMailer();
             $mail->addAddress($destinataire);
+            if ($repondreA !== null && !$mail->addReplyTo($repondreA)) {
+                $this->derniereErreur = "L'adresse de réponse n'est pas valide.";
+                return false;
+            }
             $mail->Subject = $sujet;
             $mail->isHTML(true);
             $mail->Body = $contenuHtml;
