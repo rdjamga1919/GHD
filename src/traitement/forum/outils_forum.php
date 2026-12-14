@@ -127,6 +127,15 @@ function redirigerAvecMessageForum(
     exit;
 }
 
+// Libellés des deux espaces du forum (vues et création de sections)
+function libellesAccesForum(): array
+{
+    return [
+        'generale'       => 'Forum global / étudiants',
+        'professionnels' => 'Forum médecins / partenaires',
+    ];
+}
+
 // Autorisation de consultation selon l'accès du canal
 function peutLireCanal(string $acces): bool
 {
@@ -141,10 +150,9 @@ function peutLireCanal(string $acces): bool
     $role = $_SESSION['role'] ?? null;
 
     return match ($acces) {
-        'generale' => true,
-        'etudiants' => $role === 'etudiant',
-        'medecins' => $role === 'medecin',
-        default => false,
+        'generale'       => in_array($role, ['etudiant', 'medecin', 'partenaire'], true),
+        'professionnels' => in_array($role, ['medecin', 'partenaire'], true),
+        default          => false,
     };
 }
 

@@ -1,9 +1,5 @@
 <?php
-$optionsAcces = [
-        'generale' => 'Général',
-        'etudiants' => 'Étudiants',
-        'medecins' => 'Médecins'
-];
+$optionsAcces = libellesAccesForum();
 ?>
 
 <section class="container forum-page forum-page--form">
