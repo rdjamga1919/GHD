@@ -60,65 +60,89 @@ class EvenementRepository
         $req->execute();
     }
 
-    /**
-     * Crée un événement et associe son créateur
-     * comme organisateur.
-     *
-     * Les deux insertions sont effectuées dans
-     * une seule transaction.
-     *
-     * @return int Identifiant de l'événement créé
-     */
-    public function ajouterEvenementAvecOrganisateur(Evenement $evenement, int $idUtilisateur): int
+    public function getCoorganisateursEligibles(): array
     {
+        $sql = "SELECT id_utilisateur, nom, prenom, role
+                FROM Utilisateur
+                WHERE statut = 'actif' AND role IN ('medecin', 'partenaire')
+                ORDER BY nom, prenom, id_utilisateur";
+
+        return $this->connexionBdd->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Crée l'événement et ses associations dans une seule transaction.
+     */
+    public function ajouterEvenementAvecOrganisateur(
+        Evenement $evenement,
+        int $idUtilisateur,
+        ?int $idCoorganisateur = null
+    ): int {
         if ($idUtilisateur <= 0) {
-            throw new InvalidArgumentException(
-                'Identifiant utilisateur invalide.'
-            );
+            throw new InvalidArgumentException('Identifiant utilisateur invalide.');
         }
 
         $this->connexionBdd->beginTransaction();
 
         try {
-            // 1. Enregistrer l'événement
-            // On réutilise ta méthode existante.
-            $this->ajouterEvenement($evenement);
+            // Le verrou garde les comptes stables jusqu'à l'enregistrement des associations.
+            $sql = "SELECT id_utilisateur, role, statut
+                    FROM Utilisateur
+                    WHERE id_utilisateur IN (:idCreateur, :idCoorganisateur)
+                    FOR UPDATE";
+            $req = $this->connexionBdd->prepare($sql);
+            $req->execute([
+                'idCreateur' => $idUtilisateur,
+                'idCoorganisateur' => $idCoorganisateur,
+            ]);
+            $comptes = $req->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+            $createur = $comptes[$idUtilisateur] ?? null;
 
-            // 2. Récupérer son ID généré par MySQL
+            if ($createur === null
+                || $createur['statut'] !== 'actif'
+                || !in_array($createur['role'], ['etudiant', 'medecin', 'partenaire'], true)
+            ) {
+                throw new DomainException("Ton compte ne peut pas créer d’événement.");
+            }
+
+            if ($createur['role'] === 'etudiant' && $idCoorganisateur === null) {
+                throw new DomainException('Choisis un médecin ou un partenaire actif pour coorganiser cet événement.');
+            }
+
+            if ($idCoorganisateur !== null) {
+                $coorganisateur = $comptes[$idCoorganisateur] ?? null;
+                if ($idCoorganisateur === $idUtilisateur
+                    || $coorganisateur === null
+                    || $coorganisateur['statut'] !== 'actif'
+                    || !in_array($coorganisateur['role'], ['medecin', 'partenaire'], true)
+                ) {
+                    throw new DomainException('Choisis un autre compte actif de médecin ou de partenaire.');
+                }
+            }
+
+            $this->ajouterEvenement($evenement);
             $idEvenement = (int) $this->connexionBdd->lastInsertId();
 
             if ($idEvenement <= 0) {
-                throw new RuntimeException(
-                    "Impossible de récupérer l'identifiant de l'événement."
-                );
+                throw new RuntimeException("Impossible de récupérer l'identifiant de l'événement.");
             }
 
-            // 3. Associer l'utilisateur à l'événement
-            $sql = "INSERT INTO organiser
-                    (ref_evenement, ref_utilisateur)
-                VALUES
-                    (:idEvenement, :idUtilisateur)";
-
+            $sql = "INSERT INTO Organiser (ref_evenement, ref_utilisateur)
+                    VALUES (:idEvenement, :idUtilisateur)";
             $req = $this->connexionBdd->prepare($sql);
-            $req->bindValue(
-                ':idEvenement',
-                $idEvenement,
-                PDO::PARAM_INT
-            );
-            $req->bindValue(
-                ':idUtilisateur',
-                $idUtilisateur,
-                PDO::PARAM_INT
-            );
+            $req->bindValue(':idEvenement', $idEvenement, PDO::PARAM_INT);
+            $req->bindValue(':idUtilisateur', $idUtilisateur, PDO::PARAM_INT);
             $req->execute();
 
-            // 4. Valider les deux insertions
+            if ($idCoorganisateur !== null) {
+                $req->bindValue(':idUtilisateur', $idCoorganisateur, PDO::PARAM_INT);
+                $req->execute();
+            }
+
             $this->connexionBdd->commit();
 
             return $idEvenement;
-
         } catch (Throwable $e) {
-            // Si une insertion échoue, annuler l'ensemble.
             if ($this->connexionBdd->inTransaction()) {
                 $this->connexionBdd->rollBack();
             }
@@ -126,7 +150,6 @@ class EvenementRepository
             throw $e;
         }
     }
-
 
     public function modifierEvenement(Evenement $evenement): void
     {

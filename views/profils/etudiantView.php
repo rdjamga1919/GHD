@@ -33,5 +33,6 @@
     <div class="actions">
         <a href="modifier_profil.php" class="btn">Modifier mon profil</a>
         <a href="mes_candidatures.php" class="btn btn-ghost">Voir mes candidatures</a>
+        <a href="evenement_creer.php" class="btn">Créer un événement</a>
     </div>
 </div>
