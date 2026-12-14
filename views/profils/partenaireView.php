@@ -55,6 +55,33 @@
     <?php endif; ?>
 </div>
 
+<section class="card">
+    <h2>Offres</h2>
+
+    <div class="cluster">
+        <a href="creer_offre.php" class="btn">Créer une offre</a>
+        <a href="offres.php" class="btn btn-secondary">Voir les offres</a>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Événements</h2>
+
+    <div class="cluster">
+        <a href="evenement_creer.php" class="btn">Créer un événement</a>
+        <a href="evenements.php" class="btn btn-secondary">Voir les événements</a>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Forum</h2>
+
+    <div class="cluster">
+        <a href="forum.php" class="btn btn-secondary">Voir les sections accessibles</a>
+        <a href="creer_publication.php" class="btn">Créer une publication</a>
+    </div>
+</section>
+
 <div>
     <a href="modifier_profil.php" class="btn">Modifier mon profil</a>
 </div>
