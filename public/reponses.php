@@ -20,19 +20,15 @@ $publication = $idPost
         : null;
 
 if ($publication === null) {
-    $_SESSION['erreurs'] = ["Cette publication n'existe pas."];
-    header('Location: ' . URL_LISTE_SECTIONS);
-    exit;
+    redirigerAvecMessageForum(URL_LISTE_SECTIONS, 'erreur', "Cette publication n'existe pas.");
 }
 
 // 3. Vérifier que l'utilisateur a le droit de lire ce canal
 if (!peutLireCanal($publication['acces'])) {
-    $_SESSION['erreurs'] = ["Vous n'avez pas accès à cette publication."];
-    header('Location: ' . URL_LISTE_SECTIONS);
-    exit;
+    redirigerAvecMessageForum(URL_LISTE_SECTIONS, 'erreur', "Vous n'avez pas accès à cette publication.");
 }
 
-// 4. Récupérer les réponses (déjà triées de la plus ancienne à la plus récente)
+// 4. Récupérer les réponses (à plat, de la plus ancienne à la plus récente ; la vue les met en arbre)
 $reponses = $reponseRepository->findByPublication($idPost);
 
 $erreurs = $_SESSION['erreurs'] ?? [];

@@ -18,16 +18,34 @@ $reponseRepository = new ReponseForumRepository();
 $publication = $idPost ? $reponseRepository->findPublication($idPost) : null;
 
 if ($publication === null) {
-    $_SESSION['erreurs'] = ["Cette publication n'existe pas."];
-    header('Location: ' . URL_LISTE_SECTIONS);
-    exit;
+    redirigerAvecMessageForum(URL_LISTE_SECTIONS, 'erreur', "Cette publication n'existe pas.");
 }
 
 // 3. Vérifier que l'utilisateur a le droit de répondre dans ce canal
 if (!peutLireCanal($publication['acces'])) {
-    $_SESSION['erreurs'] = ["Vous n'avez pas accès à cette publication."];
-    header('Location: ' . URL_LISTE_SECTIONS);
-    exit;
+    redirigerAvecMessageForum(URL_LISTE_SECTIONS, 'erreur', "Vous n'avez pas accès à cette publication.");
+}
+
+$urlPublication = URL_DETAIL_PUBLICATION . '?id=' . (int) $idPost . '#reponses-titre';
+
+// 4. Réponse à une réponse : la parente doit exister, être dans cette publication
+//    et ne pas dépasser la profondeur maximale
+$idParent = null;
+$parent = null;
+if (isset($_GET['id_parent'])) {
+    $idParent = lireIdForum($_GET['id_parent']);
+    $parent = $idParent ? $reponseRepository->findById($idParent) : null;
+
+    if ($parent === null || (int) $parent->getRefPost() !== $idPost) {
+        redirigerAvecMessageForum($urlPublication, 'erreur', "La réponse à laquelle vous répondez est introuvable.");
+    }
+    if ($reponseRepository->getProfondeur($idParent) >= ReponseForumRepository::PROFONDEUR_MAX) {
+        redirigerAvecMessageForum(
+            $urlPublication,
+            'erreur',
+            "Le nombre maximal de niveaux de réponses est atteint. Répondez à un niveau supérieur."
+        );
+    }
 }
 
 // Messages et texte déjà saisi (si le formulaire a été refusé)
@@ -56,7 +74,7 @@ require __DIR__ . '/../views/layouts/header.php';
     <?php require __DIR__ . '/../views/forum/reponses/creerReponseView.php'; ?>
 
     <a class="lien-retour"
-       href="<?= echapper(URL_DETAIL_PUBLICATION . '?id=' . (int) $idPost . '#reponses-titre') ?>">
+       href="<?= echapper($urlPublication) ?>">
         ← Retour à la publication
     </a>
 </div>

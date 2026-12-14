@@ -22,7 +22,6 @@ const URL_MODIFIER_PUBLICATION = '/GHD/public/modifier_publication.php';
 // URLs des réponses
 const URL_LISTE_REPONSES = '/GHD/public/reponses.php';
 const URL_CREER_REPONSE = '/GHD/public/creer_reponse.php';
-const URL_MODIFIER_REPONSE = '/GHD/public/modifier_reponse.php';
 // Vérifier la connexion avec le système existant
 function exigerConnexionForum(): void
 {
@@ -170,15 +169,9 @@ function estAuteurReponse(ReponseForum $reponse): bool
         === (int) $_SESSION['utilisateur_id'];
 }
 
-// Modifier : seulement l'auteur
-function peutModifierReponse(ReponseForum $reponse): bool
-{
-    return estAuteurReponse($reponse);
-}
-
-// Supprimer : l'auteur ou le gestionnaire (modération)
+// Supprimer : seulement l'auteur (comme pour les publications).
+// La modification des réponses n'est pas prévue dans cette version.
 function peutSupprimerReponse(ReponseForum $reponse): bool
 {
-    return isLoggedIn()
-        && (estAuteurReponse($reponse) || estAdminForum());
+    return estAuteurReponse($reponse);
 }
