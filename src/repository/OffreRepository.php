@@ -140,6 +140,19 @@ class OffreRepository{
         return $row ?: null;
     }
 
+    public function getOffrePourCandidatures(int $idOffre, int $idUtilisateur): ?array
+    {
+        $sql = "SELECT o.id_offre, o.titre FROM Offre o
+                JOIN Partenaire auteur ON auteur.ref_utilisateur = o.ref_utilisateur
+                JOIN Partenaire gestionnaire ON gestionnaire.ref_entreprise = auteur.ref_entreprise
+                WHERE o.id_offre = :id_offre AND gestionnaire.ref_utilisateur = :id_utilisateur";
+        $req = $this->connexionBdd->prepare($sql);
+        $req->execute(['id_offre' => $idOffre, 'id_utilisateur' => $idUtilisateur]);
+        $offre = $req->fetch(PDO::FETCH_ASSOC);
+
+        return $offre ?: null;
+    }
+
     /** Utilisé aussi par postuler.php pour refuser une candidature sur une offre fermée */
     public function estOuverte(int $idOffre): bool
     {

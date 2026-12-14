@@ -8,6 +8,11 @@ class CandidatureRepository
     /** Statuts pour lesquels un étudiant peut retirer sa candidature (« en_attente » : pas encore traitée). */
     public const STATUTS_RETRAIT = ['en_attente'];
 
+    public const DECISIONS_PARTENAIRE = [
+        'accepter' => 'accepte',
+        'refuser' => 'bloque',
+    ];
+
     private $connexionBdd;
 
     public function __construct()
@@ -97,8 +102,10 @@ class CandidatureRepository
             FROM Candidature c
             JOIN Offre o ON o.id_offre = c.ref_offre
             JOIN Utilisateur u ON u.id_utilisateur = c.ref_utilisateur
+            JOIN Partenaire auteur ON auteur.ref_utilisateur = o.ref_utilisateur
+            JOIN Partenaire gestionnaire ON gestionnaire.ref_entreprise = auteur.ref_entreprise
             WHERE c.ref_offre = :id_offre
-              AND o.ref_utilisateur = :id_utilisateur
+              AND gestionnaire.ref_utilisateur = :id_utilisateur
             ORDER BY c.date_candidature DESC";
 
         $req = $this->connexionBdd->prepare($sql);
@@ -110,6 +117,41 @@ class CandidatureRepository
 
         return $req->fetchAll(PDO::FETCH_ASSOC);
     }
+    // Le statut et l'entreprise sont vérifiés dans la mise à jour elle-même.
+    public function traiterCandidaturePartenaire(
+        int $idCandidature,
+        int $idOffre,
+        int $idUtilisateur,
+        string $decision
+    ): bool {
+        $statut = self::DECISIONS_PARTENAIRE[$decision] ?? null;
+        if ($statut === null) {
+            return false;
+        }
+
+        $sql = "UPDATE Candidature SET statut = :statut
+                WHERE id_candidature = :id_candidature
+                  AND ref_offre = :id_offre
+                  AND statut = 'en_attente'
+                  AND EXISTS (
+                      SELECT 1 FROM Offre o
+                      JOIN Partenaire auteur ON auteur.ref_utilisateur = o.ref_utilisateur
+                      JOIN Partenaire gestionnaire ON gestionnaire.ref_entreprise = auteur.ref_entreprise
+                      WHERE o.id_offre = Candidature.ref_offre
+                        AND gestionnaire.ref_utilisateur = :id_utilisateur
+                  )";
+
+        $req = $this->connexionBdd->prepare($sql);
+        $req->execute([
+            'statut' => $statut,
+            'id_candidature' => $idCandidature,
+            'id_offre' => $idOffre,
+            'id_utilisateur' => $idUtilisateur,
+        ]);
+
+        return $req->rowCount() === 1;
+    }
+
     /**
      * Récupère toutes les candidatures d'un étudiant
      * avec les informations de l'offre et de l'entreprise.
