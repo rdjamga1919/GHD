@@ -28,6 +28,8 @@ return [
     'from_address' => 'no-reply@ghd-hsp.local',
     'from_name'    => 'GHD-HSP',
 
+    'support_address' => 'assistance@ghd-hsp.local',
+
     // Délai maximal (en secondes) pour joindre le serveur SMTP.
     'timeout'      => 10,
 ];
