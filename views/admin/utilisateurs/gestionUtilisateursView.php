@@ -1,6 +1,7 @@
 <h1 class="page-title">
     Gestion des utilisateurs
 </h1>
+<a href="creer_gestionnaire.php" class="btn">Créer un gestionnaire</a>
 
 <p>
     Consultez et gérez les comptes du réseau
