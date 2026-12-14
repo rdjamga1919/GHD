@@ -8,13 +8,15 @@ require_once __DIR__ . '/../repository/EtablissementRepository.php';
 // Seuls les gestionnaires peuvent créer et modifier.
 requireRole('gestionnaire');
 
-// Retour optionnel vers le dashboard admin : valeur fixe, uniquement pour une création
-$retourDashboard = (($_POST['retour'] ?? '') === 'admin_dashboard')
-    && (($_POST['action'] ?? 'creer') === 'creer');
+$pageRetour = '../../public/etablissement.php';
 
-$pageRetour = $retourDashboard
-    ? '../../public/admin/dashboard.php#referentiels-admin'
-    : '../../public/etablissement.php';
+// Retour vers le dashboard admin (création uniquement) : valeur fixe résolue côté serveur.
+// Le rôle gestionnaire est déjà exigé par requireRole() ci-dessus.
+$retourDashboard = ($_POST['retour'] ?? '') === 'admin_dashboard'
+    && ($_POST['action'] ?? 'creer') === 'creer';
+if ($retourDashboard) {
+    $pageRetour = '../../public/admin/dashboard.php#referentiels-admin';
+}
 
 // Accepter uniquement les formulaires POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -175,7 +177,6 @@ try {
             : "Une erreur est survenue lors de l'enregistrement."
     ];
 }
-//sqqsd
 
 header('Location: ' . $pageRetour, true, 303);
 exit;
