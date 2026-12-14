@@ -224,4 +224,18 @@ class EvenementRepository
         return $req->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function estOrganisateur(int $idEvenement, int $idUtilisateur): bool
+    {
+        $sql = "SELECT COUNT(*) FROM Organiser
+                WHERE ref_evenement = :idEvenement
+                  AND ref_utilisateur = :idUtilisateur";
+
+        $req = $this->connexionBdd->prepare($sql);
+        $req->bindValue(':idEvenement', $idEvenement, PDO::PARAM_INT);
+        $req->bindValue(':idUtilisateur', $idUtilisateur, PDO::PARAM_INT);
+        $req->execute();
+
+        return (int) $req->fetchColumn() > 0;
+    }
+
 }

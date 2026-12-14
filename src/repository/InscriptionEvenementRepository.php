@@ -4,7 +4,7 @@ require_once __DIR__ . '/../bdd/Bdd.php';
 
 class InscriptionEvenementRepository
 {
-    public const ROLES_AUTORISES = ['etudiant', 'medecin', 'partenaire'];
+    public const ROLES_AUTORISES = ['etudiant'];
 
     private $connexionBdd;
 
@@ -117,5 +117,25 @@ class InscriptionEvenementRepository
         $req->bindValue(':idUtilisateur', $idUtilisateur, PDO::PARAM_INT);
         $req->execute();
         return $req->rowCount() > 0;
+    }
+
+    /**
+     * Participants d'un événement, limités aux informations utiles à sa gestion
+     * (identité, email, formation et établissement pour les étudiants).
+     */
+    public function getParticipants($idEvenement): array
+    {
+        $sql = "SELECT u.id_utilisateur, u.nom, u.prenom, u.email, u.role,
+                       et.formation, eta.nom_etablissement
+                FROM S_inscrire s
+                INNER JOIN Utilisateur u ON u.id_utilisateur = s.ref_utilisateur
+                LEFT JOIN Etudiant et ON et.ref_utilisateur = u.id_utilisateur
+                LEFT JOIN Etablissement eta ON eta.id_etablissement = et.ref_etablissement
+                WHERE s.ref_evenement = :idEvenement
+                ORDER BY u.nom, u.prenom, u.id_utilisateur";
+        $req = $this->connexionBdd->prepare($sql);
+        $req->bindValue(':idEvenement', $idEvenement, PDO::PARAM_INT);
+        $req->execute();
+        return $req->fetchAll(PDO::FETCH_ASSOC);
     }
 }
