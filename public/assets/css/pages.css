@@ -1140,3 +1140,19 @@
         flex-direction: column;
     }
 }
+/* page-gestionutilisateurs */
+.page-gestionutilisateurs .table-admin tbody tr {
+    transition: box-shadow var(--transition), background-color var(--transition);
+}
+
+.page-gestionutilisateurs .table-admin tbody tr:hover,
+.page-gestionutilisateurs .table-admin tbody tr:focus-within {
+    background-color: var(--surface-teal);
+    box-shadow: var(--shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-gestionutilisateurs .table-admin tbody tr {
+        transition: none;
+    }
+}
