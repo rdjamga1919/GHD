@@ -1,15 +1,17 @@
 <?php
 /**
- * Formulaire de création d'événement (HTML uniquement, aucune logique métier).
- * Variables attendues : $valeurs (array), $erreurs (array), $flash (?array), $csrfToken (string)
+ * Formulaire de création d'événement.
+ *
+ * @var array<string, string> $valeurs
+ * @var array<string, string> $erreurs
+ * @var array{0: string, 1: string}|null $flash
+ * @var string $csrf
+ * @var bool $estEtudiant
+ * @var list<array{id_utilisateur: int, nom: string, prenom: string, role: string}> $coorganisateurs
  */
 
-/** @var array<string,string> $valeurs */
-/** @var array<string,string> $erreurs */
-/** @var array{type:string, message:string}|null $flash */
-/** @var string $csrfToken */
-
 $valeurs = array_merge([
+        'id_coorganisateur' => '',
         'titre' => '',
         'description' => '',
         'type_evenement' => '',
@@ -20,7 +22,7 @@ $valeurs = array_merge([
 ], $valeurs ?? []);
 
 /** @noinspection PhpUnhandledExceptionInspection */
-$h =static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $minDate = (new DateTimeImmutable('now', new DateTimeZone('Europe/Paris')))->format('Y-m-d\TH:i');
 ?>
 
@@ -83,6 +85,25 @@ $minDate = (new DateTimeImmutable('now', new DateTimeZone('Europe/Paris')))->for
             <input type="text" id="element_requis" name="element_requis" maxlength="255" value="<?= $h($valeurs['element_requis']) ?>" class="form-control">
             <?php if (isset($erreurs['element_requis'])): ?><span class="alert alert-error" role="alert"><?= $h($erreurs['element_requis']) ?></span><?php endif; ?>
         </p>
+
+        <?php if ($estEtudiant): ?>
+            <p>
+                <label for="id_coorganisateur">Coorganisateur *</label><br>
+                <select id="id_coorganisateur" name="id_coorganisateur" required class="form-control">
+                    <option value="">Choisir un médecin ou un partenaire</option>
+                    <?php foreach ($coorganisateurs as $compte): ?>
+                        <?php $id = (string) $compte['id_utilisateur']; ?>
+                        <option value="<?= $h($id) ?>"<?= $id === $valeurs['id_coorganisateur'] ? ' selected' : '' ?>>
+                            <?= $h($compte['prenom'] . ' ' . $compte['nom']) ?>
+                            (<?= $compte['role'] === 'medecin' ? 'Médecin' : 'Partenaire' ?>)
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </p>
+            <?php if ($coorganisateurs === []): ?>
+                <p class="message message-erreur" role="status">Aucun médecin ou partenaire actif n’est disponible pour coorganiser un événement.</p>
+            <?php endif; ?>
+        <?php endif; ?>
 
         <div class="cluster">
             <button type="submit" class="btn">Créer l'événement</button>
