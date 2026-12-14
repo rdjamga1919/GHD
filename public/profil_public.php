@@ -110,4 +110,13 @@ switch ($utilisateur->getRole()) {
 $titrePage = 'Profil de ' . $utilisateur->getPrenom() . ' ' . $utilisateur->getNom();
 require __DIR__ . '/../views/profils/public/_head.php';
 require __DIR__ . '/../views/profils/public/' . $vue;
+if (in_array($_SESSION['role'] ?? '', ['etudiant', 'medecin', 'partenaire'], true)) {
+    ?>
+    <p>
+        <a href="contact_utilisateur.php?id=<?= $id ?>" class="btn">
+            Contacter
+        </a>
+    </p>
+    <?php
+}
 require __DIR__ . '/../views/profils/public/_foot.php';

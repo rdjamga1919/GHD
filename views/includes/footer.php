@@ -22,6 +22,7 @@
                 <a href="/GHD/public/a_propos.php">À propos</a>
                 <?php if (isset($_SESSION['utilisateur_id'])): ?>
                     <a href="/GHD/public/annuaire.php">Annuaire</a>
+                    <a href="/GHD/public/contact.php">Contacter l’assistance</a>
                     <?php if (in_array($_SESSION['role'] ?? '', ['etudiant', 'medecin', 'partenaire'], true)): ?>
                         <a href="/GHD/public/profil.php">Mon profil</a>
                     <?php endif; ?>
