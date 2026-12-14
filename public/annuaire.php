@@ -74,38 +74,67 @@ foreach ($utilisateurs as $utilisateur) {
 
 <p class="results-count"><?= count($resultats) ?> résultat(s)</p>
 
+<?php //if (empty($resultats)): ?>
+<!--    <p>Aucun utilisateur trouvé.</p>-->
+<?php //else: ?>
+<!--    <div class="grid-2">-->
+<!--        --><?php //foreach ($resultats as $utilisateur): ?>
+<!--            --><?php
+//            $id = (int) $utilisateur->getIdUtilisateur();
+//            $nomComplet = $utilisateur->getPrenom() . ' ' . $utilisateur->getNom();
+//            $roleProfil = $utilisateur->getRole();
+//            ?>
+<!--            <a class="card annuaire-carte" href="profil_public.php?id=--><?php //= $id ?><!--">-->
+<!--                <strong class="card-title">-->
+<!--                    --><?php //= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>
+<!--                </strong>-->
+<!--                <span class="tag tag----><?php //= htmlspecialchars($roleProfil, ENT_QUOTES, 'UTF-8') ?><!--">-->
+<!--                    --><?php //= htmlspecialchars(ucfirst($roleProfil), ENT_QUOTES, 'UTF-8') ?>
+<!--                </span>-->
+<!--            </a>-->
+<!--        --><?php //endforeach; ?>
+<!--    </div>-->
+<?php //endif; ?>
 <div class="table-wrap">
-    <div class="table-wrap"><table class="table">
+    <table class="table">
         <thead>
         <tr>
-            <th>Nom</th>
-            <th>Prénom</th>
-            <th>Rôle</th>
+            <th scope="col">Nom</th>
+            <th scope="col">Prénom</th>
+            <th scope="col">Rôle</th>
         </tr>
         </thead>
+
         <tbody>
         <?php foreach ($resultats as $utilisateur): ?>
             <?php
-            $roleSlug = strtolower($utilisateur->getRole());
+            $id = (int) $utilisateur->getIdUtilisateur();
+            $roleProfil = $utilisateur->getRole();
             ?>
-            <tr>
-                <td><?= htmlspecialchars($utilisateur->getNom(), ENT_QUOTES, 'UTF-8') ?></td>
-                <td><?= htmlspecialchars($utilisateur->getPrenom(), ENT_QUOTES, 'UTF-8') ?></td>
+            <tr class="annuaire-ligne">
                 <td>
-                            <span class="tag tag--<?= $roleSlug ?>">
-                                <?= htmlspecialchars(ucfirst($utilisateur->getRole()), ENT_QUOTES, 'UTF-8') ?>
-                            </span>
+                    <a class="annuaire-nom" href="profil_public.php?id=<?= $id ?>">
+                        <?= htmlspecialchars($utilisateur->getNom(), ENT_QUOTES, 'UTF-8') ?>
+                    </a>
+                </td>
+                <td>
+                    <?= htmlspecialchars($utilisateur->getPrenom(), ENT_QUOTES, 'UTF-8') ?>
+                </td>
+                <td>
+                        <span class="tag tag--<?= htmlspecialchars($roleProfil, ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars(ucfirst($roleProfil), ENT_QUOTES, 'UTF-8') ?>
+                        </span>
                 </td>
             </tr>
         <?php endforeach; ?>
 
-        <?php if (empty($resultats)): ?>
+        <?php if ($resultats === []): ?>
             <tr>
-                <td colspan="3" style="text-align: center; padding: 30px;">Aucun utilisateur trouvé.</td>
+                <td colspan="3">Aucun utilisateur trouvé.</td>
             </tr>
         <?php endif; ?>
         </tbody>
-    </table></div>
+    </table>
 </div>
 
 <p class="space-before-lg">

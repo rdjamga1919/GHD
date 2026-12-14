@@ -17,3 +17,15 @@
         window.addEventListener('resize', updateHeaderHeight, { passive: true });
     }
 })();
+document.querySelector('.page-annuaire .table')?.addEventListener('click', (event) => {
+    if (event.target.closest('a, button')) {
+        return;
+    }
+
+    const ligne = event.target.closest('.annuaire-ligne');
+    const lien = ligne?.querySelector('.annuaire-nom');
+
+    if (lien) {
+        window.location.assign(lien.href);
+    }
+});

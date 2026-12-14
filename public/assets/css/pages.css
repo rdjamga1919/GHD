@@ -215,7 +215,7 @@
     color: var(--text-muted);
             font-size: 13px;
 }
-.page-annuaire .table tbody tr:hover {
+.page-annuaire .table .annuaire-ligne:hover {
     background: #f5fafb;
 }
 .page-annuaire .table tbody tr:last-child td {
@@ -245,6 +245,31 @@
     margin: 15px 0 5px 0;
             font-weight: 600;
             color: var(--navy);
+}
+
+.page-annuaire .annuaire-nom {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.page-annuaire .annuaire-nom:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+.page-annuaire .annuaire-ligne {
+    cursor: pointer;
+}
+
+.page-annuaire .annuaire-ligne:focus-within {
+    background: var(--surface-teal);
+}
+
+.profil-public {
+    width: 100%;
+    max-width: var(--content-detail);
+    margin-inline: auto;
 }
 
 /* page-candidatures_recues */
