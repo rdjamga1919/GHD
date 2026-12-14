@@ -29,7 +29,7 @@ class OffreRepository{
         }
         return new Offre($result["id_offre"], $result["ref_utilisateur"], $result["date_publication"], $result["etat"], $result["type_d_offre"], $result["missions"], $result["description"], $result["titre"], $result["salaire"]);
     }
-
+//sd
     public function getAllOffre(): array
     {
         $sql = "SELECT * FROM Offre";
