@@ -18,7 +18,8 @@ $cartesReseau = [
         'evenements' => 'Événements',
         'publications' => 'Publications du forum',
         'hopitaux' => 'Hôpitaux',
-        'specialites' => 'Spécialités'
+        'specialites' => 'Spécialités',
+        'entreprises' => 'Entreprises'
 ];
 
 ?>
@@ -165,6 +166,51 @@ $cartesReseau = [
 
     <?php endif; ?>
 
+
+    <section class="admin-dashboard-section" id="referentiels-admin">
+        <h2 class="card-title">Entreprises et établissements</h2>
+
+        <?php foreach (array_merge($succesEntreprise, [$succesEtablissement]) as $message): ?>
+            <?php if ($message !== ''): ?>
+                <p class="alert alert-success" role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
+        <?php endforeach; ?>
+
+        <div class="admin-referentiels">
+            <details class="card"<?= $ouvrirEntreprise ? ' open' : '' ?>>
+                <summary>Ajouter une entreprise</summary>
+                <?php foreach ($erreursEntreprise as $message): ?>
+                    <p class="alert alert-error" role="alert"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endforeach; ?>
+                <?php if ($entrepriseExistante !== null): ?>
+                    <p><a href="../entreprise.php?id=<?= (int) $entrepriseExistante['id'] ?>">Voir l’entreprise existante</a></p>
+                <?php endif; ?>
+                <?php
+                $formAction = '../../src/traitement/traitement_entreprise.php';
+                $formCsrf = $_SESSION['csrf'];
+                $formValeurs = $valeursEntreprise;
+                $formRetour = 'admin_dashboard';
+                $formPrefix = 'admin_entreprise';
+                require __DIR__ . '/../entreprises/formulaireEntreprise.php';
+                ?>
+            </details>
+
+            <details class="card"<?= $ouvrirEtablissement ? ' open' : '' ?>>
+                <summary>Ajouter un établissement</summary>
+                <?php foreach ($erreursEtablissement as $message): ?>
+                    <p class="alert alert-error" role="alert"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endforeach; ?>
+                <?php
+                $formAction = '../../src/traitement/traitement_etablissement.php';
+                $formCsrf = $_SESSION['csrf'];
+                $formValeurs = $ancienEtablissement;
+                $formRetour = 'admin_dashboard';
+                $formPrefix = 'admin_etablissement';
+                require __DIR__ . '/../etablissements/formulaireEtablissement.php';
+                ?>
+            </details>
+        </div>
+    </section>
 
     <!-- Référentiels médicaux -->
 

@@ -2,6 +2,10 @@
 
 require_once __DIR__
     . '/../../repository/UtilisateurRepository.php';
+require_once __DIR__
+    . '/../../repository/PartenaireRepository.php';
+require_once __DIR__
+    . '/../../repository/EntrepriseRepository.php';
 
 if (!isLoggedIn() || !hasRole('gestionnaire')) {
     http_response_code(403);
@@ -9,6 +13,7 @@ if (!isLoggedIn() || !hasRole('gestionnaire')) {
 }
 
 $utilisateur = null;
+$entreprisePartenaire = null;
 $erreur = '';
 
 $libellesRole = [
@@ -50,6 +55,17 @@ if ($idUtilisateur === false) {
             http_response_code(404);
 
             $erreur = 'Utilisateur introuvable.';
+
+        } elseif ($utilisateur->getRole() === 'partenaire') {
+
+            // Entreprise rattachée au partenaire consulté
+            $partenaire = (new PartenaireRepository())
+                ->findById($idUtilisateur);
+
+            if ($partenaire !== null) {
+                $entreprisePartenaire = (new EntrepriseRepository())
+                    ->getEntreprise($partenaire->getRefEntreprise());
+            }
         }
 
     } catch (PDOException $exception) {
