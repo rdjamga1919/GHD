@@ -1,5 +1,4 @@
 <?php
-ob_start();
 // Vue du formulaire : toutes les créations sont réalisées par le traitement dédié.
 session_start();
 require_once __DIR__ . '/../src/repository/EtablissementRepository.php';

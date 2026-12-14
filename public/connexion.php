@@ -1,5 +1,4 @@
 <?php
-ob_start();
 session_start();
 $erreur = $_SESSION['erreur_connexion'] ?? null;
 unset($_SESSION['erreur_connexion']);
