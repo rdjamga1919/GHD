@@ -31,6 +31,9 @@
             </a>
         </p>
 
+        <?php if (count($reponses) > 0): ?>
+            <p class="card forum-danger">Suppression impossible : cette publication contient des réponses.</p>
+        <?php else: ?>
         <form class="card forum-form forum-danger"
               method="post"
               action="<?= echapper(URL_DETAIL_PUBLICATION . '?id=' . (int) $publication['id_post']) ?>">
@@ -41,9 +44,9 @@
                    value="supprimer">
 
             <p><label class="forum-confirm"><input type="checkbox" name="confirmer_suppression" value="1" required> Je confirme la suppression définitive de ma publication.</label></p>
-            <p>Une publication contenant des réponses ne peut pas être supprimée.</p>
             <button class="btn forum-btn-danger" type="submit">Supprimer</button>
         </form>
+        <?php endif; ?>
     <?php endif; ?>
 
     <section class="card forum-stack forum-reponses"
