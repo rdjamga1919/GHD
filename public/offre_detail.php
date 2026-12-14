@@ -18,7 +18,8 @@ $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $offre = null;
 
 if ($id !== false && $id !== null && $id > 0) {
-    $offre = (new OffreRepository())->getOffreAvecEntreprise($id);
+    $offreRepo = new OffreRepository();
+    $offre = $offreRepo->getOffreAvecEntreprise($id);
 }
 
 // Si l'offre n'existe pas, renvoyer une erreur 404
@@ -34,6 +35,10 @@ unset($_SESSION['flash']);
 $estProprietaire = $offre !== null
     && ($_SESSION['role'] ?? '') === 'partenaire'
     && (int) $offre['ref_utilisateur'] === (int) $_SESSION['utilisateur_id'];
+
+$peutVoirCandidatures = $offre !== null
+    && ($_SESSION['role'] ?? '') === 'partenaire'
+    && $offreRepo->getOffrePourCandidatures((int) $id, (int) $_SESSION['utilisateur_id']) !== null;
 
 // Parcours étudiant : bouton « Postuler » et détection d'une candidature déjà envoyée
 $estEtudiant = hasRole('etudiant');

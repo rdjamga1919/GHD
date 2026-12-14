@@ -45,7 +45,19 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $action = isset($_POST['action']) ? $_POST['action'] : '';
-$pageRetour = (isset($_POST['retour']) && $_POST['retour'] === 'profil') ? '../../public/profil.php' : $pageEntreprise;
+
+// Retour vers le dashboard admin : valeur fixe, réservée au gestionnaire (jamais une URL venant du formulaire)
+$retourDashboard = (($_POST['retour'] ?? '') === 'admin_dashboard')
+    && (($_SESSION['role'] ?? null) === 'gestionnaire');
+$pageCreation = $retourDashboard
+    ? '../../public/admin/dashboard.php#referentiels-admin'
+    : $pageEntreprise;
+
+if ($retourDashboard) {
+    $pageRetour = $pageCreation;
+} else {
+    $pageRetour = (isset($_POST['retour']) && $_POST['retour'] === 'profil') ? '../../public/profil.php' : $pageEntreprise;
+}
 
 // Protection CSRF
 if (empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], (string) ($_POST['csrf'] ?? ''))) {
@@ -74,13 +86,13 @@ try {
         // Étudiants et médecins connectés n'ont pas à créer d'entreprise.
         if ($connecte && !in_array($role, ['partenaire', 'gestionnaire'], true)) {
             $_SESSION['erreurs'] = ["Vous n'êtes pas autorisé à créer une entreprise."];
-            redirection($pageEntreprise);
+            redirection($pageCreation);
         }
 
         // Anti-spam pour les visiteurs non connectés
         if (!$connecte && ($_SESSION['nb_creations_entreprise'] ?? 0) >= NB_MAX_CREATIONS_PAR_SESSION) {
             $_SESSION['erreurs'] = ["Nombre maximum de créations atteint. Connectez-vous ou réessayez plus tard."];
-            redirection($pageEntreprise);
+            redirection($pageCreation);
         }
 
         $erreurs = [];
@@ -103,7 +115,7 @@ try {
 
         if (!empty($erreurs)) {
             $_SESSION['erreurs'] = $erreurs;
-            redirection($pageEntreprise);
+            redirection($pageCreation);
         }
 
         // Anti-doublon : même site web = même entreprise
@@ -111,7 +123,7 @@ try {
         if ($existante !== null) {
             $_SESSION['entreprise_existante'] = ['id' => $existante->getIdEntreprise(), 'nom' => $existante->getNom()];
             $_SESSION['erreurs'] = ["Une entreprise avec ce site web existe déjà : vous pouvez la sélectionner."];
-            redirection($pageEntreprise);
+            redirection($pageCreation);
         }
 
         try {
@@ -123,7 +135,7 @@ try {
                 if ($existante !== null) {
                     $_SESSION['entreprise_existante'] = ['id' => $existante->getIdEntreprise(), 'nom' => $existante->getNom()];
                     $_SESSION['erreurs'] = ["Une entreprise avec ce site web existe déjà : vous pouvez la sélectionner."];
-                    redirection($pageEntreprise);
+                    redirection($pageCreation);
                 }
             }
             throw $e;
@@ -132,7 +144,7 @@ try {
         $_SESSION['nb_creations_entreprise'] = ($_SESSION['nb_creations_entreprise'] ?? 0) + 1;
         unset($_SESSION['valeurs']);
         $_SESSION['succes'] = ["L'entreprise « " . $nom . " » a été créée avec succès."];
-        redirection($pageEntreprise . '?id=' . $idNouvelle);
+        redirection($retourDashboard ? $pageCreation : $pageEntreprise . '?id=' . $idNouvelle);
 
     } elseif ($action === 'selectionner') {
 

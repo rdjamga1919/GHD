@@ -8,7 +8,13 @@ require_once __DIR__ . '/../repository/EtablissementRepository.php';
 // Seuls les gestionnaires peuvent créer et modifier.
 requireRole('gestionnaire');
 
-$pageRetour = '../../public/etablissement.php';
+// Retour optionnel vers le dashboard admin : valeur fixe, uniquement pour une création
+$retourDashboard = (($_POST['retour'] ?? '') === 'admin_dashboard')
+    && (($_POST['action'] ?? 'creer') === 'creer');
+
+$pageRetour = $retourDashboard
+    ? '../../public/admin/dashboard.php#referentiels-admin'
+    : '../../public/etablissement.php';
 
 // Accepter uniquement les formulaires POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

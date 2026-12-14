@@ -85,10 +85,15 @@
                         <button type="submit" class="btn btn-danger">Fermer l'offre</button>
                     </form>
                 <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($peutVoirCandidatures): ?>
+            <p>
                 <a href="candidatures_recues.php?id=<?= (int) $offre['id_offre'] ?>" class="btn">
                     Voir les candidatures reçues
                 </a>
-            </div>
+            </p>
         <?php endif; ?>
 
         <?php if ($estEtudiant): ?>

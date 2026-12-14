@@ -69,15 +69,19 @@ class AdminDashboardRepository
                     (SELECT COUNT(*) FROM hopital)                                 
                         AS hopitaux,
     
-                    (SELECT COUNT(*) FROM specialite)                              
-                        AS specialites";
+                    (SELECT COUNT(*) FROM specialite)
+                        AS specialites,
+
+                    (SELECT COUNT(*) FROM Entreprise)
+                        AS entreprises";
 
         $stmt = $this->connexionBdd->query($sql);
         $ligne = $stmt->fetch(PDO::FETCH_ASSOC);
 
         $statistiques = [];
         foreach (['utilisateurs', 'etudiants', 'medecins', 'partenaires', 'gestionnaires',
-                  'a_valider', 'evenements', 'publications', 'hopitaux', 'specialites'] as $cle) {
+                     'a_valider', 'evenements', 'publications', 'hopitaux', 'specialites',
+                     'entreprises'] as $cle) {
             $statistiques[$cle] = (int) ($ligne[$cle] ?? 0);
         }
 
