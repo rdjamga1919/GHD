@@ -138,11 +138,13 @@ class PostForumRepository
     private function lirePublicationsVisibles(string $role, ?int $idCanal, ?int $idPost): array
     {
         $acces = match ($role) {
-            'gestionnaire' => ['generale', 'etudiants', 'medecins'],
-            'etudiant' => ['generale', 'etudiants'],
-            'medecin' => ['generale', 'medecins'],
-            default => ['generale'],
+            'gestionnaire', 'medecin', 'partenaire' => ['generale', 'professionnels'],
+            'etudiant' => ['generale'],
+            default => [],
         };
+        if ($acces === []) {
+            return [];
+        }
         $parametres = [];
         foreach ($acces as $index => $valeur) {
             $parametres[] = ':acces' . $index;

@@ -11,7 +11,7 @@
             <span class="eyebrow">Forum GHD-HSP</span>
             <h1 class="page-title"><?= echapper($section->getNomCanal()) ?></h1>
             <p class="lead forum-text"><?= nl2br(echapper($section->getDescription() ?? '')) ?></p>
-            <span class="tag forum-tag">Accès : <?= echapper(['generale' => 'Tous les membres', 'etudiants' => 'Étudiants', 'medecins' => 'Médecins'][$section->getAcces()] ?? $section->getAcces()) ?></span>
+            <span class="tag forum-tag">Accès : <?= echapper(libellesAccesForum()[$section->getAcces()] ?? $section->getAcces()) ?></span>
             <?php if ($estAdmin): ?>
                 <p><a class="btn btn-secondary" href="<?= echapper(URL_MODIFIER_SECTION . '?id=' . $section->getIdCanal()) ?>">Modifier / supprimer</a></p>
             <?php endif; ?>
