@@ -14,54 +14,47 @@ if ($partenaire === null) {
     exit("Profil partenaire introuvable.");
 }
 
-// Récupérer les entreprises
 $entreprises = $repoEntreprise->getAllEntreprises();
+$entrepriseActuelle = $partenaire->getRefEntreprise() === null
+    ? null
+    : $repoEntreprise->findById($partenaire->getRefEntreprise());
+$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
-// Protection du formulaire
-if (empty($_SESSION['csrf'])) {
-    $_SESSION['csrf'] = bin2hex(random_bytes(32));
-}
-
-// Traitement du formulaire
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $poste = trim($_POST['poste'] ?? '');
-    $refEntreprise = ($_POST['ref_entreprise'] ?? null) === '' ? null : filter_input(INPUT_POST, 'ref_entreprise', FILTER_VALIDATE_INT);
-
-    if (!hash_equals($_SESSION['csrf'], (string) ($_POST['csrf'] ?? ''))) {
-
-        $_SESSION['flash'] = ['erreur', 'Requête invalide.'];
-
-    } elseif ($poste === '' || ($refEntreprise !== null && $refEntreprise <= 0)) {
-
-        $_SESSION['flash'] = ['erreur', 'Vérifie le poste et l’entreprise.'];
-
-    } elseif ($refEntreprise !== null && $repoEntreprise->findById($refEntreprise) === null) {
-
-        $_SESSION['flash'] = ['erreur', 'Entreprise invalide.'];
-
-    } else {
-
-        try {
-            // Modifier l'objet partenaire
-            $partenaire->setPoste($poste);
-            $partenaire->setRefEntreprise($refEntreprise);
-
-            // Enregistrer les modifications
-            $repo->update($partenaire);
-
-            $_SESSION['flash'] = ['succes', 'Profil modifié avec succès.'];
-
-        } catch (Throwable $e) {
-            error_log($e->getMessage());
-            $_SESSION['flash'] = ['erreur', 'Erreur lors de la modification.'];
-        }
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $jeton = $_POST['csrf'] ?? null;
+    if (!is_string($jeton) || !hash_equals($_SESSION['csrf'], $jeton)) {
+        http_response_code(403);
+        exit('Requête invalide.');
     }
 
-    header('Location: modifier_profil.php');
+    try {
+        if (($_POST['action'] ?? '') === 'demander_rattachement') {
+            $idEntreprise = filter_var($_POST['ref_entreprise'] ?? null, FILTER_VALIDATE_INT);
+            if (!$idEntreprise || $idEntreprise < 1) {
+                throw new DomainException('Choisis une entreprise existante.');
+            }
+            $repo->demanderRattachement((int) $_SESSION['utilisateur_id'], $idEntreprise);
+            $_SESSION['flash'] = ['succes', 'Demande envoyée au gestionnaire.'];
+        } else {
+            $poste = is_string($_POST['poste'] ?? null) ? trim($_POST['poste']) : '';
+            if ($poste === '' || mb_strlen($poste) > 100) {
+                throw new DomainException('Indique un poste de 100 caractères maximum.');
+            }
+            $partenaire->setPoste($poste);
+            $repo->update($partenaire);
+            $_SESSION['flash'] = ['succes', 'Profil modifié avec succès.'];
+        }
+    } catch (DomainException $exception) {
+        $_SESSION['flash'] = ['erreur', $exception->getMessage()];
+    } catch (PDOException $exception) {
+        error_log('[GHD][Partenaire] Mise à jour du profil impossible.');
+        $_SESSION['flash'] = ['erreur', 'Modification momentanément indisponible.'];
+    }
+
+    header('Location: modifier_profil.php', true, 303);
     exit;
 }
 
-// Récupérer le message
+$demandeRattachement = $repo->derniereDemandeRattachement((int) $_SESSION['utilisateur_id']);
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);

@@ -149,7 +149,7 @@ try {
     } elseif ($action === 'selectionner') {
 
         // Seul un partenaire connecté peut rattacher SON profil à une entreprise
-        if (!$connecte || $role !== 'partenaire') {
+        if (!hasRole('partenaire')) {
             $_SESSION['erreurs'] = ["Seul un partenaire connecté peut sélectionner une entreprise."];
             redirection($pageRetour);
         }
@@ -177,8 +177,12 @@ try {
             redirection($pageRetour);
         }
 
-        $partenaireRepository->modifierPartenaire($idUtilisateur, $refEntreprise);
-        $_SESSION['succes'] = ["Votre entreprise a été mise à jour : « " . $entreprise->getNom() . " »."];
+        try {
+            $partenaireRepository->demanderRattachement($idUtilisateur, $refEntreprise);
+            $_SESSION['succes'] = ["Demande de rattachement envoyée au gestionnaire."];
+        } catch (DomainException $exception) {
+            $_SESSION['erreurs'] = [$exception->getMessage()];
+        }
 
     } else {
         $_SESSION['erreurs'] = ["Action non reconnue."];

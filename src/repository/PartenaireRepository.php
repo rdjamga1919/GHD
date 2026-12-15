@@ -50,15 +50,37 @@ class PartenaireRepository
         return array_map([$this, 'hydrate'], $stmt->fetchAll());
     }
 
-    // Rattache le partenaire identifié par $idUtilisateur (toujours l'id de la SESSION) à une entreprise
-    public function modifierPartenaire(int $idUtilisateur, int $refEntreprise): void
+    public function demanderRattachement(int $idUtilisateur, int $idEntreprise): void
     {
-        $stmt = $this->connexionBdd->prepare(
-            'UPDATE partenaire SET ref_entreprise = :entreprise WHERE ref_utilisateur = :utilisateur'
+        $requete = $this->connexionBdd->prepare(
+            'INSERT INTO Demande_rattachement_partenaire (ref_utilisateur, ref_entreprise)
+             SELECT p.ref_utilisateur, e.id_entreprise
+             FROM Partenaire p JOIN Entreprise e ON e.id_entreprise = ?
+             WHERE p.ref_utilisateur = ? AND (p.ref_entreprise IS NULL OR p.ref_entreprise <> e.id_entreprise)'
         );
-        $stmt->bindValue(':entreprise', $refEntreprise, PDO::PARAM_INT);
-        $stmt->bindValue(':utilisateur', $idUtilisateur, PDO::PARAM_INT);
-        $stmt->execute();
+        try {
+            $requete->execute([$idEntreprise, $idUtilisateur]);
+        } catch (PDOException $exception) {
+            if ((int) ($exception->errorInfo[1] ?? 0) === 1062) {
+                throw new DomainException('Une demande de rattachement est déjà en attente.');
+            }
+            throw $exception;
+        }
+
+        if ($requete->rowCount() !== 1) {
+            throw new DomainException('Entreprise invalide ou déjà rattachée à ton profil.');
+        }
+    }
+
+    public function derniereDemandeRattachement(int $idUtilisateur): ?array
+    {
+        $requete = $this->connexionBdd->prepare(
+            'SELECT d.statut, e.nom_entreprise
+             FROM Demande_rattachement_partenaire d JOIN Entreprise e ON e.id_entreprise = d.ref_entreprise
+             WHERE d.ref_utilisateur = ? ORDER BY d.id_demande DESC LIMIT 1'
+        );
+        $requete->execute([$idUtilisateur]);
+        return $requete->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
     public function insert(Partenaire $p): int
@@ -101,12 +123,11 @@ class PartenaireRepository
         try {
             (new UtilisateurRepository($this->connexionBdd))->update($p);
             $stmt = $this->connexionBdd->prepare(
-                'UPDATE Partenaire SET poste = :poste, ref_entreprise = :entreprise
+                'UPDATE Partenaire SET poste = :poste
                  WHERE ref_utilisateur = :utilisateur'
             );
             $stmt->execute([
                 'poste'       => $p->getPoste(),
-                'entreprise'  => $p->getRefEntreprise(),
                 'utilisateur' => $p->getIdUtilisateur(),
             ]);
             if ($transactionPropre) {

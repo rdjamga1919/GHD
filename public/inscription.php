@@ -137,7 +137,7 @@ try {
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <small>Facultatif. Tu pourras choisir ou proposer une structure depuis ton profil.</small>
+                <small>Facultatif. Le rattachement doit être validé par un gestionnaire.</small>
             </div>
         </div>
 
@@ -168,7 +168,7 @@ try {
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <small>Facultatif. Tu pourras choisir ou proposer une structure depuis ton profil.</small>
+                <small>Facultatif. Le rattachement doit être validé par un gestionnaire.</small>
             </div>
         </div>
 

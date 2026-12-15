@@ -59,6 +59,7 @@ require __DIR__ . '/../../views/layouts/header.php';
 ?>
 <section class="admin-dashboard">
     <a href="dashboard.php">Retour au tableau de bord</a>
+    <p><a class="btn" href="rattachements_partenaires.php">Valider les rattachements des partenaires</a></p>
     <h1>Demandes en attente (<?= count($demandes) ?>)</h1>
     <p role="status"><?= htmlspecialchars($_SESSION['decision_structure'] ?? '') ?></p>
     <?php unset($_SESSION['decision_structure']); ?>
