@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<phpdocumentor
+        configVersion="3"
+        xmlns="https://www.phpdoc.org"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://www.phpdoc.org https://docs.phpdoc.org/latest/phpdoc.xsd">
+
+    <title>GHD-HSP - Référence du code PHP</title>
+
+    <paths>
+        <output>docs/api</output>
+        <cache>.phpdoc/cache</cache>
+    </paths>
+
+    <version number="latest">
+        <api>
+            <source dsn=".">
+                <path>src</path>
+            </source>
+            <ignore hidden="true" symlinks="true">
+                <!-- Configurations locales (identifiants) : jamais documentées -->
+                <path>src/config/Mail.php</path>
+                <path>src/bdd/Bdd.php</path>
+                <!-- Ancienne copie de Bdd : évite une classe « Bdd » en double -->
+                <path>src/bdd/Bdd.new.php</path>
+                <!-- Dossier non PHP / dépendances -->
+                <path>src/traitement/PHP CRUD/**/*</path>
+            </ignore>
+            <default-package-name>GHD</default-package-name>
+        </api>
+    </version>
+</phpdocumentor>
