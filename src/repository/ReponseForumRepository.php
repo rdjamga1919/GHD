@@ -11,7 +11,7 @@ class ReponseForumRepository
 
     // Requête de base : on joint Utilisateur pour récupérer le nom de l'auteur
     private const SELECT = "SELECT r.*, u.nom AS nom_auteur, u.prenom AS prenom_auteur
-                            FROM Reponse_forum r
+                            FROM Ghd_reponses r
                             JOIN Utilisateur u ON u.id_utilisateur = r.ref_utilisateur";
 
     public function __construct()
@@ -36,7 +36,7 @@ class ReponseForumRepository
 
     public function getNbReponseForum(): int
     {
-        $sql = "SELECT COUNT(*) FROM Reponse_forum";
+        $sql = "SELECT COUNT(*) FROM Ghd_reponses";
         $req = $this->connexionBdd->query($sql);
         return $req->fetchColumn();
     }
@@ -105,8 +105,8 @@ class ReponseForumRepository
     public function findPublication(int $idPost): ?array
     {
         $sql = "SELECT p.id_post, p.titre, p.ref_canal, c.acces
-                FROM Post_forum p
-                JOIN Canal_forum c ON c.id_canal = p.ref_canal
+                FROM Ghd_posts p
+                JOIN Ghd_canaux c ON c.id_canal = p.ref_canal
                 WHERE p.id_post = :id_post";
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':id_post', $idPost, PDO::PARAM_INT);
@@ -128,7 +128,7 @@ class ReponseForumRepository
         // La boucle s'arrête dès que la remontée dépasse la limite (protection)
         while ($courant !== null && $profondeur <= self::PROFONDEUR_MAX) {
             $req = $this->connexionBdd->prepare(
-                "SELECT ref_reponse_parent FROM Reponse_forum WHERE id_reponse = :id"
+                "SELECT ref_reponse_parent FROM Ghd_reponses WHERE id_reponse = :id"
             );
             $req->bindValue(':id', $courant, PDO::PARAM_INT);
             $req->execute();
@@ -210,7 +210,7 @@ class ReponseForumRepository
         $this->connexionBdd->beginTransaction();
         try {
             $req = $this->connexionBdd->prepare(
-                "SELECT id_reponse FROM Reponse_forum WHERE id_reponse = :id FOR UPDATE"
+                "SELECT id_reponse FROM Ghd_reponses WHERE id_reponse = :id FOR UPDATE"
             );
             $req->bindValue(':id', $idReponse, PDO::PARAM_INT);
             $req->execute();

@@ -1,4 +1,4 @@
-CREATE OR REPLACE SQL SECURITY INVOKER VIEW Vue_evenement_places AS
+CREATE OR REPLACE SQL SECURITY INVOKER VIEW vue_evenement_places AS
 SELECT e.id_evenement, e.nombre_place,
        (e.date_heure_evenement <= NOW()) AS passe,
        COUNT(i.ref_utilisateur) AS nb_inscrits,
