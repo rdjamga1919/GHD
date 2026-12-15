@@ -122,14 +122,17 @@ try {
             }
 
         }
-        $utilisateur = new Partenaire(null, $nom, $prenom, $email, $motDePasse, $valeurs['poste'], $refEntreprise);
+        $utilisateur = new Partenaire(null, $nom, $prenom, $email, $motDePasse, $valeurs['poste'], null);
         $repository = new PartenaireRepository($pdo);
     }
 
     $pdo->beginTransaction();
     // insert() spécialisé crée également le parent et le hash une seule fois.
     // Les modèles spécialisés conservent est_valide = false par défaut.
-    $repository->insert($utilisateur);
+    $idUtilisateur = $repository->insert($utilisateur);
+    if ($role === 'partenaire' && $refEntreprise !== null) {
+        $repository->demanderRattachement($idUtilisateur, $refEntreprise);
+    }
     $pdo->commit();
     unset($_SESSION['inscription_valeurs']);
     retourInscription('Votre compte a été créé. Il doit être validé par un gestionnaire avant votre connexion.', 'success');
