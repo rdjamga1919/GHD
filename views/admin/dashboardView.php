@@ -19,12 +19,14 @@ $cartesReseau = [
         'publications' => 'Publications du forum',
         'hopitaux' => 'Hôpitaux',
         'specialites' => 'Spécialités',
-        'entreprises' => 'Entreprises'
+        'entreprises' => 'Entreprises',
+        'etablissements' => 'Établissements'
 ];
 
 ?>
 
 <section class="admin-dashboard">
+    <a class="btn" href="demandes.php">Demandes de structures</a>
 
     <!-- En-tête -->
 
