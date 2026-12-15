@@ -82,9 +82,9 @@ try {
 
         $_SESSION['valeurs'] = ['nom_entreprise' => $nom, 'adresse' => $adresse, 'site_web' => $siteWebSaisi];
 
-        // Autorisation : visiteur (futur partenaire en cours d'inscription), partenaire ou gestionnaire.
+        // Autorisation : gestionnaire uniquement.
         // Étudiants et médecins connectés n'ont pas à créer d'entreprise.
-        if ($connecte && !in_array($role, ['partenaire', 'gestionnaire'], true)) {
+        if (!isAdmin()) {
             $_SESSION['erreurs'] = ["Vous n'êtes pas autorisé à créer une entreprise."];
             redirection($pageCreation);
         }

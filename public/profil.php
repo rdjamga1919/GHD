@@ -37,7 +37,7 @@ switch ($_SESSION['role']) {
         // Récupérer l'établissement de l'étudiant
         $repoEtablissement = new EtablissementRepository();
         $etablissement = $repoEtablissement->findById(
-            $etudiant->getRefEtablissement()
+                $etudiant->getRefEtablissement()
         );
         break;
 
@@ -66,7 +66,7 @@ switch ($_SESSION['role']) {
         // Récupérer le partenaire connecté
         $repo = new PartenaireRepository();
         $partenaire = $repo->findById(
-            (int) $_SESSION['utilisateur_id']
+                (int) $_SESSION['utilisateur_id']
         );
 
         if ($partenaire === null) {
@@ -77,13 +77,20 @@ switch ($_SESSION['role']) {
         // Récupérer son entreprise
         $repoEntreprise = new EntrepriseRepository();
         $entreprise = $repoEntreprise->getEntreprise(
-            $partenaire->getRefEntreprise()
+                $partenaire->getRefEntreprise()
         );
         break;
 
     default:
         http_response_code(403);
         exit("Accès non autorisé.");
+}
+if (in_array($_SESSION['role'], ['etudiant', 'partenaire'], true)) {
+    $requete = (new Bdd())->getConnexionBdd()->prepare(
+            'SELECT nom, statut FROM Demande_structure WHERE ref_utilisateur = ? ORDER BY id_demande DESC LIMIT 1'
+    );
+    $requete->execute([(int) $_SESSION['utilisateur_id']]);
+    $derniere = $requete->fetch(PDO::FETCH_ASSOC);
 }
 ?>
 <?php require __DIR__ . '/../views/layouts/header.php'; ?>
@@ -105,6 +112,9 @@ switch ($_SESSION['role']) {
 }
 ?>
 
+<?php if (in_array($_SESSION['role'], ['etudiant', 'partenaire'], true)): ?>
+    <?php require __DIR__ . '/../views/profils/affiliation.php'; ?>
+<?php endif; ?>
 <form method="post" action="profil.php">
     <button type="submit" name="deconnexion" class="btn">Se déconnecter</button>
 </form>
