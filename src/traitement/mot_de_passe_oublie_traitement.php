@@ -57,14 +57,24 @@ function verifierLimiteDemandesLocal(int $maxDemandes = 5, int $fenetreSecondes 
  */
 function obtenirBaseUrlLocal(): string
 {
+    // 1. Clé 'base_url' de src/config/Mail.php (config locale, non versionnée)
+    $fichier = __DIR__ . '/../config/Mail.php';
+    if (is_file($fichier)) {
+        $config = require $fichier;
+        if (is_array($config) && !empty($config['base_url']) && is_string($config['base_url'])) {
+            return rtrim(trim($config['base_url']), '/');
+        }
+    }
 
+    // 2. Variable d'environnement APP_BASE_URL
     $urlConfiguree = getenv('APP_BASE_URL');
-
     if (is_string($urlConfiguree) && trim($urlConfiguree) !== '') {
         return rtrim(trim($urlConfiguree), '/');
     }
 
-    return 'http://localhost:8888/GHD';
+    // 3. Valeur par défaut : Wamp (port 80). On n'utilise volontairement pas
+    //    l'en-tête Host de la requête (risque d'empoisonnement du lien).
+    return 'http://localhost/GHD';
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -102,7 +112,6 @@ if ($utilisateur !== null) {
 
     if ($repository->enregistrerJetonReinitialisation($utilisateur->getIdUtilisateur(), $jetonHash)) {        $lien = obtenirBaseUrlLocal() . '/public/reinitialiser_mot_de_passe.php?token=' . urlencode($jetonBrut);
         $lienHtml = htmlspecialchars($lien, ENT_QUOTES, 'UTF-8');
-        $mailService = new MailService();
         $prenomHtml = htmlspecialchars(
             $utilisateur->getPrenom(),
             ENT_QUOTES | ENT_SUBSTITUTE,
@@ -118,11 +127,18 @@ if ($utilisateur !== null) {
             . 'Votre mot de passe restera inchangé.</p>'
             . '<p>L’équipe GHD-HSP</p>';
 
-        $envoye = $mailService->envoyer(
-            $utilisateur->getEmail(),
-            'Réinitialisation de ton mot de passe GHD',
-            $message
-        );
+        try {
+            $mailService = new MailService();
+            $envoye = $mailService->envoyer(
+                $utilisateur->getEmail(),
+                'Réinitialisation de votre mot de passe GHD',
+                $message
+            );
+        } catch (Throwable $e) {
+            // Mail.php absent, Composer non installé... : détail dans le journal uniquement
+            error_log('[mot_de_passe_oublie_traitement] ' . $e->getMessage());
+            $envoye = false;
+        }
         if (!$envoye) {
             error_log('[mot_de_passe_oublie_traitement] Échec de l\'envoi de l\'e-mail de réinitialisation.');
         }

@@ -78,6 +78,10 @@ unset($_SESSION['erreurs'], $_SESSION['valeurs']);
 
             <input type="hidden" name="id_offre" value="<?= (int) $idOffre ?>">
             <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+            <div class="form-group space-after-lg">
+                <label><input type="checkbox" name="joindre_cv" value="1"> Joindre une copie de mon CV à cette entreprise</label>
+                <a href="cv.php" target="_blank" rel="noopener">Gérer mon CV (nouvel onglet)</a>
+            </div>
 
             <div class="form-group space-after-lg">
                 <label for="motivation">Message de motivation</label>

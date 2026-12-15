@@ -3,8 +3,16 @@
 require_once __DIR__ . '/../bdd/Bdd.php';
 require_once __DIR__ . '/../modele/Utilisateur.php';
 
+/**
+ * Accès à la table Utilisateur et aux jetons de réinitialisation de mot de
+ * passe (table reinitialisation_mot_de_passe).
+ *
+ * Les jetons sont stockés sous forme de hash SHA-256 : le jeton brut n'est
+ * jamais enregistré, il n'existe que dans le lien envoyé par e-mail.
+ */
 class UtilisateurRepository
 {
+    /** @var PDO Connexion MySQL (celle de Bdd, ou celle injectée pour les transactions partagées). */
     private $connexionBdd;
 
     public function __construct(?PDO $connexionBdd = null)
@@ -40,6 +48,16 @@ class UtilisateurRepository
         return $row ? $this->hydrate($row) : null;
     }
 
+    /**
+     * Recherche un utilisateur par son adresse e-mail.
+     *
+     * @param string $email Adresse e-mail exacte.
+     *
+     * @return Utilisateur|null L'utilisateur trouvé, ou null si aucun compte
+     *                          ne correspond.
+     *
+     * @throws PDOException en cas d'erreur SQL.
+     */
     public function findByEmail(string $email): ?Utilisateur
     {
         $stmt = $this->connexionBdd->prepare('SELECT * FROM Utilisateur WHERE email = :email');
@@ -262,10 +280,16 @@ class UtilisateurRepository
     /**
      * Invalide les jetons actifs précédents puis enregistre le hash du nouveau jeton.
      *
-     * @param int $idUtilisateur
-     * @param string $tokenHash
-     * @param string $dateExpiration
-     * @return bool
+     * Règle métier : un seul jeton actif par utilisateur ; le nouveau jeton
+     * expire 30 minutes après sa création (calculées par MySQL, NOW() + 30 min).
+     * Les deux opérations sont faites dans une transaction.
+     *
+     * @param int    $idUtilisateur Identifiant du compte concerné.
+     * @param string $tokenHash     Hash SHA-256 (64 caractères hexadécimaux) du jeton brut.
+     *
+     * @return bool true si le jeton est enregistré, false si une erreur SQL
+     *              est survenue (elle est écrite dans le journal PHP, la
+     *              transaction est annulée et aucune exception n'est propagée).
      */
     public function enregistrerJetonReinitialisation(int $idUtilisateur, string $tokenHash): bool
     {
@@ -301,8 +325,14 @@ class UtilisateurRepository
     /**
      * Recherche un jeton valide (non utilisé et non expiré).
      *
-     * @param string $tokenHash
-     * @return array<string, mixed>|null
+     * @param string $tokenHash Hash SHA-256 du jeton reçu dans le lien.
+     *
+     * @return array<string, mixed>|null Ligne avec les clés id, utilisateur_id,
+     *                                   date_expiration, utilise_le et email,
+     *                                   ou null si le jeton est inconnu,
+     *                                   déjà utilisé ou expiré.
+     *
+     * @throws PDOException en cas d'erreur SQL.
      */
     public function trouverJetonReinitialisationValide(string $tokenHash): ?array
     {
@@ -322,12 +352,18 @@ class UtilisateurRepository
     }
 
     /**
-     * Met à jour le mot de passe et invalide les jetons de réinitialisation associés.
+     * Marque le jeton comme utilisé et remplace le mot de passe, en une transaction.
      *
-     * @param int $idUtilisateur
-     * @param int $idJeton
-     * @param string $nouveauMotDePasseHash
-     * @return bool
+     * Le jeton n'est accepté qu'une seule fois : s'il est déjà utilisé ou
+     * expiré au moment de la mise à jour, rien n'est modifié.
+     *
+     * @param int    $idUtilisateur         Identifiant du compte.
+     * @param int    $idJeton               Identifiant de la ligne du jeton (clé « id » de trouverJetonReinitialisationValide()).
+     * @param string $nouveauMotDePasseHash Nouveau mot de passe déjà haché (password_hash()).
+     *
+     * @return bool true si le mot de passe est modifié ; false si le jeton
+     *              n'est plus valide ou si une erreur SQL est survenue (elle
+     *              est écrite dans le journal PHP, aucune exception n'est propagée).
      */
     public function reinitialiserMotDePasseAvecJeton(int $idUtilisateur, int $idJeton, string $nouveauMotDePasseHash): bool
     {

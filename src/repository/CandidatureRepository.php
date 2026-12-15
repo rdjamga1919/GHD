@@ -53,17 +53,35 @@ class CandidatureRepository
         return $tabCandidature;
     }
 
-    public function ajouterCandidature(Candidature $candidature): void
+    public function ajouterCandidature(Candidature $candidature, bool $joindreCv = false): void
     {
         $sql = "INSERT INTO Candidature (motivation, date_candidature, statut, ref_utilisateur, ref_offre)
                 VALUES (:motivation, :date_candidature, :statut, :ref_utilisateur, :ref_offre)";
+        if ($joindreCv) {
+            $sql = "INSERT INTO Candidature
+                        (motivation, date_candidature, statut, ref_utilisateur, ref_offre, cv_pdf, cv_ref_entreprise)
+                    SELECT :motivation, :date_candidature, :statut, :ref_utilisateur, :ref_offre,
+                           cv.pdf, auteur.ref_entreprise
+                    FROM Cv_profil cv
+                    JOIN Offre o ON o.id_offre = :offre_cv AND o.etat = 'ouverte'
+                    JOIN Partenaire auteur ON auteur.ref_utilisateur = o.ref_utilisateur
+                    WHERE cv.ref_utilisateur = :proprietaire_cv
+                      AND (o.ref_entreprise IS NULL OR o.ref_entreprise = auteur.ref_entreprise)";
+        }
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':motivation', $candidature->getMotivation());
         $req->bindValue(':date_candidature', $candidature->getDateCandidature());
         $req->bindValue(':statut', $candidature->getStatut());
         $req->bindValue(':ref_utilisateur', $candidature->getRefUtilisateur());
         $req->bindValue(':ref_offre', $candidature->getRefOffre());
+        if ($joindreCv) {
+            $req->bindValue(':proprietaire_cv', $candidature->getRefUtilisateur(), PDO::PARAM_INT);
+            $req->bindValue(':offre_cv', $candidature->getRefOffre(), PDO::PARAM_INT);
+        }
         $req->execute();
+        if ($joindreCv && $req->rowCount() !== 1) {
+            throw new DomainException("CV ou offre indisponible. Vérifie ton profil et l’offre ou décoche la case.");
+        }
     }
 
     public function modifierCandidature(Candidature $candidature): void
@@ -98,6 +116,7 @@ class CandidatureRepository
                 u.nom,
                 u.prenom,
                 u.email,
+                (c.cv_pdf IS NOT NULL AND c.cv_ref_entreprise = gestionnaire.ref_entreprise) AS avec_cv,
                 o.titre AS titre_offre
             FROM Candidature c
             JOIN Offre o ON o.id_offre = c.ref_offre

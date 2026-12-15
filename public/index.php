@@ -14,6 +14,31 @@ $role = $_SESSION['role'] ?? null;
 $pageTitle = 'Accueil';
 $activePage = 'accueil';
 
+$offresRecentes = [];
+$evenementsAVenir = [];
+$actusIndisponibles = false;
+if ($estConnecte) {
+    require_once __DIR__ . '/../src/inclues/authentification.php';
+    $estConnecte = isLoggedIn();
+    $role = $_SESSION['role'] ?? null;
+}
+if ($estConnecte) {
+    try {
+        $dbAccueil = (new Bdd())->getConnexionBdd();
+        $offresRecentes = $dbAccueil->query(
+            "SELECT id_offre, titre FROM Offre WHERE etat = 'ouverte'
+             ORDER BY date_publication DESC, id_offre DESC LIMIT 3"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $evenementsAVenir = $dbAccueil->query(
+            'SELECT id_evenement, titre FROM Ghd_evenements WHERE date_heure_evenement >= NOW()
+             ORDER BY date_heure_evenement, id_evenement LIMIT 3'
+        )->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $exception) {
+        error_log('[GHD][Accueil] Chargement des actualités impossible.');
+        $actusIndisponibles = true;
+    }
+}
+
 require __DIR__ . '/../views/layouts/header.php';
 ?>
 
@@ -170,6 +195,26 @@ require __DIR__ . '/../views/layouts/header.php';
 
     </section>
 
+
+    <?php if ($estConnecte): ?>
+        <section class="accueil-section">
+            <h2>Offres récentes et événements à venir</h2>
+            <?php if ($actusIndisponibles): ?>
+                <p>Les actualités sont momentanément indisponibles.</p>
+            <?php elseif ($offresRecentes === [] && $evenementsAVenir === []): ?>
+                <p>Aucune actualité pour le moment.</p>
+            <?php else: ?>
+                <ul>
+                    <?php foreach ($offresRecentes as $offre): ?>
+                        <li>Offre · <a href="offre_detail.php?id=<?= (int) $offre['id_offre'] ?>"><?= htmlspecialchars($offre['titre']) ?></a></li>
+                    <?php endforeach; ?>
+                    <?php foreach ($evenementsAVenir as $evenement): ?>
+                        <li>Événement · <a href="evenement.php?id=<?= (int) $evenement['id_evenement'] ?>"><?= htmlspecialchars($evenement['titre']) ?></a></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
 
     <!-- ACCÈS RAPIDES -->
     <?php if ($estConnecte): ?>

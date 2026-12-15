@@ -30,6 +30,10 @@ return [
 
     'support_address' => 'assistance@ghd-hsp.local',
 
+    // URL du site utilisée dans les liens envoyés par e-mail (sans « / » final).
+    // Wamp : http://localhost/GHD   |   MAMP : http://localhost:8888/GHD
+    'base_url'     => 'http://localhost/GHD',
+
     // Délai maximal (en secondes) pour joindre le serveur SMTP.
     'timeout'      => 10,
 ];
