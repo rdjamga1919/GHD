@@ -19,7 +19,7 @@ $layoutPages = [
     'creer_section.php' => ['Créer une section', 'forum'], 'modifier_section.php' => ['Modifier une section', 'forum'],
     'publications.php' => ['Publications', 'forum'], 'publication.php' => ['Publication', 'forum'],
     'creer_publication.php' => ['Créer une publication', 'forum'], 'modifier_publication.php' => ['Modifier', 'forum'],
-    'a_propos.php' => ['À propos', ''], 'design_demo.php' => ['Composants graphiques', ''],
+    'a_propos.php' => ['À propos', ''], 'mentions_legales.php' => ['Mentions légales', ''], 'design_demo.php' => ['Composants graphiques', ''],
     'GestionUtilisateurs.php' => ['Gestion des utilisateurs', 'admin'], 'test_page_admin.php' => ['Test des permissions', 'admin'],
 ];
 $layoutMeta = $layoutPages[$layoutFile] ?? ['GHD-HSP', ''];
@@ -30,7 +30,7 @@ $layoutNarrow = in_array($layoutFile, ['connexion.php', 'inscription.php', 'modi
     'evenement_supprimer.php', 'creer_section.php', 'modifier_section.php', 'creer_publication.php', 'modifier_publication.php'], true);
 $layoutVariant = $layoutNarrow ? 'form' : match ($layoutFile) {
     'offre_detail.php', 'evenement.php', 'evenement_detail.php', 'publication.php', 'section.php', 'profil.php' => 'detail',
-    'a_propos.php' => 'text',
+    'a_propos.php', 'mentions_legales.php' => 'text',
     default => '',
 };
 $layoutBodyClass = 'page-' . strtolower(pathinfo($layoutFile, PATHINFO_FILENAME));

@@ -655,3 +655,13 @@ body.site-layout {
 .site-layout .sidebar {
     top: calc(var(--site-header-height) + var(--space-md));
 }
+
+/* Lien « Mentions légales » dans la ligne du bas du footer */
+.footer-bottom a {
+    color: var(--text-on-navy-muted);
+    text-decoration: underline;
+}
+
+.footer-bottom a:hover {
+    color: #fff;
+}

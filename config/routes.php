@@ -13,6 +13,7 @@ return [
     'mes_offres'   => null, // pas de page « Mes offres » pour l'instant
     'evenements'   => '/GHD/public/evenements.php',
     'forum'        => '/GHD/public/forum.php',
+    'mentions_legales' => '/GHD/public/mentions_legales.php',
     'admin' => '/GHD/public/admin/dashboard.php',
     'admin_utilisateurs' => '/GHD/public/admin/GestionUtilisateurs.php',
     'admin_specialites' => '/GHD/public/admin/dashboard.php#specialites',

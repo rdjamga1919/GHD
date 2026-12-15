@@ -20,6 +20,7 @@
                 <h3>Navigation</h3>
                 <a href="/GHD/public/index.php">Accueil</a>
                 <a href="/GHD/public/a_propos.php">À propos</a>
+                <a href="/GHD/public/mentions_legales.php">Mentions légales</a>
                 <?php if (isset($_SESSION['utilisateur_id'])): ?>
                     <a href="/GHD/public/annuaire.php">Annuaire</a>
                     <a href="/GHD/public/contact.php">Contacter l’assistance</a>
@@ -33,7 +34,10 @@
 
         <div class="footer-bottom">
             <span>&copy; <?= date('Y') ?> GHD-HSP</span>
-            <span>Projet BTS SIO SLAM</span>
+            <span>
+                <a href="/GHD/public/mentions_legales.php">Mentions légales</a>
+                &middot; Projet BTS SIO SLAM
+            </span>
         </div>
 
     </div>
