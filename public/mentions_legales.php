@@ -19,12 +19,12 @@ $activePage = '';
 // À COMPLÉTER par le groupe avant toute mise en ligne publique.
 $infos = [
     'site'                  => 'GHD-HSP',
-    'editeur'               => '[À compléter : nom du groupe ou de l’organisme éditeur]',
-    'adresse'               => '[À compléter : adresse postale]',
-    'directeur_publication' => '[À compléter : nom du directeur de la publication]',
-    'contact'               => '[À compléter : adresse e-mail de contact]',
-    'hebergeur_nom'         => '[À compléter : nom de l’hébergeur]',
-    'hebergeur_adresse'     => '[À compléter : adresse de l’hébergeur]',
+    'editeur'               => '[Les mastagoingoins]',
+    'adresse'               => '[777 rue de la Joie]',
+    'directeur_publication' => '[Ngakosso Ibara Onésime et Djamga Rosie]',
+    'contact'               => '[+330695029363]',
+    'hebergeur_nom'         => '[Lemoine Sébastien]',
+    'hebergeur_adresse'     => '[à définir]',
     'date_maj'              => '15 décembre 2026',
 ];
 
