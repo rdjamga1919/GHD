@@ -26,17 +26,17 @@ if (empty($_SESSION['csrf'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $poste = trim($_POST['poste'] ?? '');
-    $refEntreprise = filter_input(INPUT_POST, 'ref_entreprise', FILTER_VALIDATE_INT);
+    $refEntreprise = ($_POST['ref_entreprise'] ?? null) === '' ? null : filter_input(INPUT_POST, 'ref_entreprise', FILTER_VALIDATE_INT);
 
     if (!hash_equals($_SESSION['csrf'], (string) ($_POST['csrf'] ?? ''))) {
 
         $_SESSION['flash'] = ['erreur', 'Requête invalide.'];
 
-    } elseif ($poste === '' || !$refEntreprise) {
+    } elseif ($poste === '' || ($refEntreprise !== null && $refEntreprise <= 0)) {
 
-        $_SESSION['flash'] = ['erreur', 'Veuillez remplir tous les champs.'];
+        $_SESSION['flash'] = ['erreur', 'Vérifie le poste et l’entreprise.'];
 
-    } elseif ($repoEntreprise->findById($refEntreprise) === null) {
+    } elseif ($refEntreprise !== null && $repoEntreprise->findById($refEntreprise) === null) {
 
         $_SESSION['flash'] = ['erreur', 'Entreprise invalide.'];
 

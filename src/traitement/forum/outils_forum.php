@@ -6,12 +6,22 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Chemins du module
+// Chemins du module des sections
+// URLs des sections
 const URL_LISTE_SECTIONS = '/GHD/public/forum.php';
 const URL_DETAIL_SECTION = '/GHD/public/section.php';
 const URL_CREER_SECTION = '/GHD/public/creer_section.php';
 const URL_MODIFIER_SECTION = '/GHD/public/modifier_section.php';
 
+// URLs des publications
+const URL_LISTE_PUBLICATIONS = '/GHD/public/publications.php';
+const URL_DETAIL_PUBLICATION = '/GHD/public/publication.php';
+const URL_CREER_PUBLICATION = '/GHD/public/creer_publication.php';
+const URL_MODIFIER_PUBLICATION = '/GHD/public/modifier_publication.php';
+
+// URLs des réponses
+const URL_LISTE_REPONSES = '/GHD/public/reponses.php';
+const URL_CREER_REPONSE = '/GHD/public/creer_reponse.php';
 // Vérifier la connexion avec le système existant
 function exigerConnexionForum(): void
 {
@@ -35,7 +45,7 @@ function exigerAdminForum(): void
 }
 
 // Vérification des identifiants reçus par URL ou formulaire
-function lireIdSection($valeur): ?int
+function lireIdForum($valeur): ?int
 {
     $id = filter_var(
         $valeur,
@@ -46,7 +56,15 @@ function lireIdSection($valeur): ?int
     return $id === false ? null : $id;
 }
 
+// Compatibilité avec le module des sections
+function lireIdSection($valeur): ?int
+{
+    return lireIdForum($valeur);
+}
+
 // Échapper les données affichées dans les vues
+// (echapper c'est convertir les caracteres speciaux
+//en entités HTML avant de les afficher dans une page web.
 function echapper($valeur): string
 {
     return htmlspecialchars(
@@ -74,13 +92,15 @@ function champCsrf(): string
         . '">';
 }
 
-// Vérification CSRF uniquement lors des requêtes POST
+// Vérification CSRF
 function verifierCsrfForum(): bool
 {
     $jeton = $_POST['csrf_forum'] ?? null;
 
-    return is_string($jeton)
-        && hash_equals(jetonCsrfForum(), $jeton);
+    return $_SERVER['REQUEST_METHOD'] === 'POST'
+        && is_string($jeton)
+        && isset($_SESSION['csrf_forum'])
+        && hash_equals($_SESSION['csrf_forum'], $jeton);
 }
 
 // Messages temporaires après redirection
@@ -106,23 +126,52 @@ function redirigerAvecMessageForum(
     exit;
 }
 
-// Autorisation de consultation d'un canal
-function peutConsulterCanalForum(CanalForum $canal): bool
+// Libellés des deux espaces du forum (vues et création de sections)
+function libellesAccesForum(): array
+{
+    return [
+        'generale'       => 'Forum global / étudiants',
+        'professionnels' => 'Forum médecins / partenaires',
+    ];
+}
+
+// Autorisation de consultation selon l'accès du canal
+function peutLireCanal(string $acces): bool
 {
     if (!isLoggedIn()) {
         return false;
     }
 
-    if (isAdmin()) {
+    if (estAdminForum()) {
         return true;
     }
 
     $role = $_SESSION['role'] ?? null;
 
-    return match ($canal->getAcces()) {
-        'generale' => true,
-        'etudiants' => $role === 'etudiant',
-        'medecins' => $role === 'medecin',
-        default => false,
+    return match ($acces) {
+        'generale'       => in_array($role, ['etudiant', 'medecin', 'partenaire'], true),
+        'professionnels' => in_array($role, ['medecin', 'partenaire'], true),
+        default          => false,
     };
+}
+
+// Autorisation de consultation d'un objet CanalForum
+function peutConsulterCanalForum(CanalForum $canal): bool
+{
+    return peutLireCanal($canal->getAcces());
+}
+
+// L'utilisateur connecté est-il l'auteur de la réponse ?
+function estAuteurReponse(ReponseForum $reponse): bool
+{
+    return isLoggedIn()
+        && (int) $reponse->getRefUtilisateur()
+        === (int) $_SESSION['utilisateur_id'];
+}
+
+// Supprimer : seulement l'auteur (comme pour les publications).
+// La modification des réponses n'est pas prévue dans cette version.
+function peutSupprimerReponse(ReponseForum $reponse): bool
+{
+    return estAuteurReponse($reponse);
 }

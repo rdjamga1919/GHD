@@ -22,8 +22,7 @@ class MedecinRepository
         return new Medecin(
             (int) $row['id_utilisateur'], $row['nom'], $row['prenom'], $row['email'], $row['mot_de_passe'],
             $row['numero_rpps'], (int) $row['id_medecin'],
-            (bool) $row['est_valide'], $row['date_creation']
-        );
+            $row['statut'], $row['date_creation']        );
     }
 
     public function findAll(): array

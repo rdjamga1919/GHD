@@ -29,7 +29,8 @@
 
         <div class="form-group space-after-lg">
             <label for="entreprise">Entreprise :</label>
-            <select name="ref_entreprise" id="entreprise" class="form-control" required>
+            <select name="ref_entreprise" id="entreprise" class="form-control">
+                <option value="">Aucune entreprise</option>
                 <?php foreach ($entreprises as $entreprise): ?>
                     <option value="<?= (int) $entreprise->getIdEntreprise() ?>"
                             <?= $entreprise->getIdEntreprise() == $partenaire->getRefEntreprise() ? 'selected' : '' ?>>

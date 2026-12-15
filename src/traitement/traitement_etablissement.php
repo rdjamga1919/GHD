@@ -10,6 +10,14 @@ requireRole('gestionnaire');
 
 $pageRetour = '../../public/etablissement.php';
 
+// Retour vers le dashboard admin (création uniquement) : valeur fixe résolue côté serveur.
+// Le rôle gestionnaire est déjà exigé par requireRole() ci-dessus.
+$retourDashboard = ($_POST['retour'] ?? '') === 'admin_dashboard'
+    && ($_POST['action'] ?? 'creer') === 'creer';
+if ($retourDashboard) {
+    $pageRetour = '../../public/admin/dashboard.php#referentiels-admin';
+}
+
 // Accepter uniquement les formulaires POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . $pageRetour);

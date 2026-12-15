@@ -18,23 +18,26 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirection('../../public/evenements.php');
 }
 
-if (!in_array($_SESSION['role'] ?? '', InscriptionEvenementRepository::ROLES_AUTORISES, true)) {
-    http_response_code(403);
-    exit('Accès refusé.');
-}
-
 $idUtilisateur = (int) $_SESSION['utilisateur_id'];
 
 $idEvenement = filter_var($_POST['id_evenement'] ?? null, FILTER_VALIDATE_INT);
 $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 
+if (
+    $action === 'inscrire'
+    && !in_array($_SESSION['role'] ?? '', InscriptionEvenementRepository::ROLES_AUTORISES, true)
+) {
+    http_response_code(403);
+    exit('Accès refusé.');
+}
+
 $pageEvenement = ($idEvenement !== false && $idEvenement > 0)
-    ? '../../public/evenement_detail.php?id=' . $idEvenement
+    ? '../../public/evenement.php?id=' . $idEvenement
     : '../../public/evenements.php';
 
 try {
     $utilisateur = (new UtilisateurRepository())->findById($idUtilisateur);
-    if ($utilisateur === null || !$utilisateur->estValide()) {
+    if ($utilisateur === null || !$utilisateur->estActif()) {
         http_response_code(403);
         exit('Accès refusé.');
     }

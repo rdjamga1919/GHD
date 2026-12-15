@@ -1,9 +1,5 @@
 <?php
-$optionsAcces = [
-        'generale' => 'Général',
-        'etudiants' => 'Étudiants',
-        'medecins' => 'Médecins'
-];
+$optionsAcces = libellesAccesForum();
 
 $erreurSuppression = $erreurSuppression ?? null;
 ?>
@@ -25,7 +21,7 @@ $erreurSuppression = $erreurSuppression ?? null;
         <?= champCsrf() ?>
 
         <input
-                    type="hidden"
+                type="hidden"
                 name="id_canal"
                 value="<?= (int) $section->getIdCanal() ?>"
         >
@@ -92,41 +88,41 @@ $erreurSuppression = $erreurSuppression ?? null;
     </form>
 
     <section class="card forum-danger forum-stack" aria-labelledby="suppression-section">
-    <h2 id="suppression-section">Supprimer cette section</h2>
+        <h2 id="suppression-section">Supprimer cette section</h2>
 
-    <?php if ($erreurSuppression !== null): ?>
-        <p class="alert alert-error" role="alert">
-            <?= echapper($erreurSuppression) ?>
+        <?php if ($erreurSuppression !== null): ?>
+            <p class="alert alert-error" role="alert">
+                <?= echapper($erreurSuppression) ?>
+            </p>
+        <?php endif; ?>
+
+        <p>
+            La suppression est refusée si des publications
+            sont liées à cette section.
         </p>
-    <?php endif; ?>
 
-    <p>
-        La suppression est refusée si des publications
-        sont liées à cette section.
-    </p>
-
-    <form class="forum-form"
-            method="post"
-            action="<?= echapper(URL_MODIFIER_SECTION) ?>"
-            onsubmit="return confirm('Supprimer définitivement cette section ?');"
-    >
-        <?= champCsrf() ?>
-
-        <input
-                type="hidden"
-                name="id_canal"
-                value="<?= (int) $section->getIdCanal() ?>"
+        <form class="forum-form"
+              method="post"
+              action="<?= echapper(URL_MODIFIER_SECTION) ?>"
+              onsubmit="return confirm('Supprimer définitivement cette section ?');"
         >
+            <?= champCsrf() ?>
 
-        <input
-                type="hidden"
-                name="action"
-                value="supprimer"
-        >
+            <input
+                    type="hidden"
+                    name="id_canal"
+                    value="<?= (int) $section->getIdCanal() ?>"
+            >
 
-        <button class="btn forum-btn-danger" type="submit">
-            Supprimer la section
-        </button>
-    </form>
+            <input
+                    type="hidden"
+                    name="action"
+                    value="supprimer"
+            >
+
+            <button class="btn forum-btn-danger" type="submit">
+                Supprimer la section
+            </button>
+        </form>
     </section>
 </section>

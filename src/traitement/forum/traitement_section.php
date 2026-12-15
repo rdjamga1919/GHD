@@ -5,8 +5,7 @@ require_once __DIR__ . '/../../repository/CanalForumRepository.php';
 
 const SECTION_NOM_MAX = 100;
 const SECTION_DESCRIPTION_MAX = 1000;
-const SECTION_ACCES = ['generale', 'medecins', 'etudiants'];
-
+const SECTION_ACCES = ['generale', 'professionnels'];
 /** @return array{nom:string,description:string,acces:string,erreurs:array<string,string>} */
 function validerSaisieSection(array $post): array
 {

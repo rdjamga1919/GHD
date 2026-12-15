@@ -1,5 +1,4 @@
 <?php
-ob_start();
 /**
  * Page « À propos » : présentation du groupe GHD et de l’hôpital HSP.
  * Sources : cahier des charges du projet (contexte, expression de besoin).

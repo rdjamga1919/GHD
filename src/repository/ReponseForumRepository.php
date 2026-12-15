@@ -4,6 +4,9 @@ require_once __DIR__ . '/../modele/ReponseForum.php';
 
 class ReponseForumRepository
 {
+    // Nombre maximal de niveaux de réponses (1 = réponse directe à la publication)
+    public const PROFONDEUR_MAX = 3;
+
     private $connexionBdd;
 
     // Requête de base : on joint Utilisateur pour récupérer le nom de l'auteur
@@ -26,7 +29,8 @@ class ReponseForumRepository
             $ligne['date_heure_reponse'],
             $ligne['ref_utilisateur'],
             $ligne['nom_auteur'],
-            $ligne['prenom_auteur']
+            $ligne['prenom_auteur'],
+            $ligne['ref_reponse_parent'] ?? null
         );
     }
 
@@ -73,7 +77,8 @@ class ReponseForumRepository
     }
 
     /**
-     * Les réponses d'une publication, de la plus ancienne à la plus récente
+     * Les réponses d'une publication, de la plus ancienne à la plus récente.
+     * Liste à plat : la vue reconstruit l'arbre avec getRefReponseParent().
      *
      * @return ReponseForum[]
      */
@@ -112,17 +117,60 @@ class ReponseForumRepository
     }
 
     /**
+     * Niveau d'une réponse : 1 = réponse directe à la publication,
+     * 2 = réponse à une réponse, etc. 0 si la réponse n'existe pas.
+     */
+    public function getProfondeur(int $idReponse): int
+    {
+        $profondeur = 0;
+        $courant = $idReponse;
+
+        // La boucle s'arrête dès que la remontée dépasse la limite (protection)
+        while ($courant !== null && $profondeur <= self::PROFONDEUR_MAX) {
+            $req = $this->connexionBdd->prepare(
+                "SELECT ref_reponse_parent FROM Reponse_forum WHERE id_reponse = :id"
+            );
+            $req->bindValue(':id', $courant, PDO::PARAM_INT);
+            $req->execute();
+            $ligne = $req->fetch(PDO::FETCH_ASSOC);
+            if ($ligne === false) {
+                break;
+            }
+            $profondeur++;
+            $courant = $ligne['ref_reponse_parent'] === null ? null : (int) $ligne['ref_reponse_parent'];
+        }
+        return $profondeur;
+    }
+
+    public function getNbEnfants(int $idReponse): int
+    {
+        $req = $this->connexionBdd->prepare(
+            "SELECT COUNT(*) FROM Reponse_forum WHERE ref_reponse_parent = :id"
+        );
+        $req->bindValue(':id', $idReponse, PDO::PARAM_INT);
+        $req->execute();
+        return (int) $req->fetchColumn();
+    }
+
+    /**
      * Enregistre une nouvelle réponse (la date est mise par la BDD)
      * et retourne l'id créé.
      */
     public function insert(ReponseForum $reponse): int
     {
-        $sql = "INSERT INTO Reponse_forum (contenu, ref_post, ref_utilisateur)
-                VALUES (:contenu, :ref_post, :ref_utilisateur)";
+        $sql = "INSERT INTO Reponse_forum (contenu, ref_post, ref_utilisateur, ref_reponse_parent)
+                VALUES (:contenu, :ref_post, :ref_utilisateur, :ref_reponse_parent)";
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':contenu', $reponse->getContenu());
         $req->bindValue(':ref_post', $reponse->getRefPost(), PDO::PARAM_INT);
         $req->bindValue(':ref_utilisateur', $reponse->getRefUtilisateur(), PDO::PARAM_INT);
+
+        $parent = $reponse->getRefReponseParent();
+        if ($parent === null) {
+            $req->bindValue(':ref_reponse_parent', null, PDO::PARAM_NULL);
+        } else {
+            $req->bindValue(':ref_reponse_parent', (int) $parent, PDO::PARAM_INT);
+        }
         $req->execute();
 
         return (int) $this->connexionBdd->lastInsertId();
@@ -148,5 +196,37 @@ class ReponseForumRepository
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':id_reponse', $idReponse, PDO::PARAM_INT);
         $req->execute();
+    }
+
+    /**
+     * Supprime une réponse seulement si aucune autre réponse ne lui est rattachée.
+     * Le verrou sur la ligne empêche qu'une réponse enfant soit ajoutée
+     * pendant la vérification (même principe que pour les publications).
+     *
+     * @throws DomainException si la réponse a des réponses rattachées ou n'existe plus
+     */
+    public function supprimerSansEnfants(int $idReponse): void
+    {
+        $this->connexionBdd->beginTransaction();
+        try {
+            $req = $this->connexionBdd->prepare(
+                "SELECT id_reponse FROM Reponse_forum WHERE id_reponse = :id FOR UPDATE"
+            );
+            $req->bindValue(':id', $idReponse, PDO::PARAM_INT);
+            $req->execute();
+            if ($req->fetchColumn() === false) {
+                throw new DomainException("Cette réponse n'existe plus.");
+            }
+            if ($this->getNbEnfants($idReponse) > 0) {
+                throw new DomainException('Suppression refusée : des réponses sont rattachées à cette réponse.');
+            }
+            $this->delete($idReponse);
+            $this->connexionBdd->commit();
+        } catch (Throwable $e) {
+            if ($this->connexionBdd->inTransaction()) {
+                $this->connexionBdd->rollBack();
+            }
+            throw $e;
+        }
     }
 }

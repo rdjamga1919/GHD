@@ -1,5 +1,4 @@
 <?php
-ob_start();
 session_start();
 require_once __DIR__ . '/../src/inclues/authentification.php';
 require_once __DIR__ . '/../src/repository/EntrepriseRepository.php';
@@ -10,11 +9,11 @@ if (empty($_SESSION['csrf'])) {
 }
 
 // La consultation est ouverte à tous (visiteurs compris).
-// Création : visiteurs (futurs partenaires), partenaires et gestionnaires. Sélection : partenaires.
+// Création : gestionnaires. Sélection : partenaires.
 $connecte = isset($_SESSION['utilisateur_id']);
 $role = $_SESSION['role'] ?? null;
 $estPartenaire = $connecte && $role === 'partenaire';
-$peutCreer = !$connecte || in_array($role, ['partenaire', 'gestionnaire'], true);
+$peutCreer = $connecte && $role === 'gestionnaire';
 
 $entrepriseRepository = new EntrepriseRepository();
 $partenaireRepository = new PartenaireRepository();
@@ -143,29 +142,29 @@ if ($entreprise === null) {
         <div class="card">
             <div class="card-header">Partenaires rattachés (<?= count($partenaires) ?>)</div>
             <div class="table-wrap"><table>
-                <thead>
-                <tr>
-                    <th>Nom</th>
-                    <th>Prénom</th>
-                    <th>Poste</th>
-                </tr>
-                </thead>
-                <tbody>
-                <?php if (!empty($partenaires)): ?>
-                    <?php foreach ($partenaires as $partenaire): ?>
-                        <tr>
-                            <td><?= htmlspecialchars($partenaire->getNom()) ?></td>
-                            <td><?= htmlspecialchars($partenaire->getPrenom()) ?></td>
-                            <td><?= htmlspecialchars($partenaire->getPoste()) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
+                    <thead>
                     <tr>
-                        <td colspan="3" class="empty-msg">Aucun partenaire rattaché à cette entreprise.</td>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Poste</th>
                     </tr>
-                <?php endif; ?>
-                </tbody>
-            </table></div>
+                    </thead>
+                    <tbody>
+                    <?php if (!empty($partenaires)): ?>
+                        <?php foreach ($partenaires as $partenaire): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($partenaire->getNom()) ?></td>
+                                <td><?= htmlspecialchars($partenaire->getPrenom()) ?></td>
+                                <td><?= htmlspecialchars($partenaire->getPoste()) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="3" class="empty-msg">Aucun partenaire rattaché à cette entreprise.</td>
+                        </tr>
+                    <?php endif; ?>
+                    </tbody>
+                </table></div>
         </div>
 
     <?php else: ?>
@@ -183,6 +182,9 @@ if ($entreprise === null) {
                         </div>
                         <div class="cluster">
                             <button type="submit" class="btn">Rechercher</button>
+                            <?php if ($peutCreer): ?>
+                                <a class="btn btn-secondary" href="#creation">Ajouter une entreprise</a>
+                            <?php endif; ?>
                             <?php if ($recherche !== ''): ?>
                                 <a class="btn btn-ghost" href="entreprise.php">Réinitialiser</a>
                             <?php endif; ?>
@@ -199,41 +201,41 @@ if ($entreprise === null) {
                 (<?= count($entreprises) ?>)
             </div>
             <div class="table-wrap"><table>
-                <thead>
-                <tr>
-                    <th>Nom</th>
-                    <th>Adresse</th>
-                    <th>Site web</th>
-                    <th>Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                <?php if (!empty($entreprises)): ?>
-                    <?php foreach ($entreprises as $e): ?>
+                    <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Adresse</th>
+                        <th>Site web</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php if (!empty($entreprises)): ?>
+                        <?php foreach ($entreprises as $e): ?>
+                            <tr>
+                                <td><strong><?= htmlspecialchars($e->getNom()) ?></strong></td>
+                                <td><?= htmlspecialchars($e->getAdresse()) ?></td>
+                                <td>
+                                    <a href="<?= htmlspecialchars($e->getSiteWeb()) ?>" target="_blank" rel="noopener noreferrer" class="text-primary">
+                                        <?= htmlspecialchars($e->getSiteWeb()) ?>
+                                    </a>
+                                </td>
+                                <td>
+                                    <a class="btn btn-ghost btn-small" href="entreprise.php?id=<?= (int) $e->getIdEntreprise() ?>">Voir la fiche</a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
                         <tr>
-                            <td><strong><?= htmlspecialchars($e->getNom()) ?></strong></td>
-                            <td><?= htmlspecialchars($e->getAdresse()) ?></td>
-                            <td>
-                                <a href="<?= htmlspecialchars($e->getSiteWeb()) ?>" target="_blank" rel="noopener noreferrer" class="text-primary">
-                                    <?= htmlspecialchars($e->getSiteWeb()) ?>
-                                </a>
-                            </td>
-                            <td>
-                                <a class="btn btn-ghost btn-small" href="entreprise.php?id=<?= (int) $e->getIdEntreprise() ?>">Voir la fiche</a>
+                            <td colspan="4" class="empty-msg">
+                                <?= $recherche !== ''
+                                        ? 'Aucune entreprise ne correspond à « ' . htmlspecialchars($recherche) . ' ».'
+                                        : 'Aucune entreprise enregistrée.' ?>
                             </td>
                         </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <tr>
-                        <td colspan="4" class="empty-msg">
-                            <?= $recherche !== ''
-                                    ? 'Aucune entreprise ne correspond à « ' . htmlspecialchars($recherche) . ' ».'
-                                    : 'Aucune entreprise enregistrée.' ?>
-                        </td>
-                    </tr>
-                <?php endif; ?>
-                </tbody>
-            </table></div>
+                    <?php endif; ?>
+                    </tbody>
+                </table></div>
         </div>
 
         <!-- Création -->
@@ -241,37 +243,20 @@ if ($entreprise === null) {
             <div class="card-header">Ajouter une entreprise</div>
             <div class="card-body">
                 <?php if (!$peutCreer): ?>
-                    <p class="empty-msg">Seuls les partenaires peuvent ajouter une entreprise.</p>
+                    <p class="empty-msg">Un gestionnaire valide les ajouts. Les partenaires peuvent en faire la demande depuis leur profil.</p>
                 <?php else: ?>
                     <?php if (!$connecte): ?>
                         <p>Vous n'êtes pas connecté : créez l'entreprise puis poursuivez votre
                             <a href="inscription.php" class="text-primary">inscription</a>, ou <a href="connexion.php" class="text-primary">connectez-vous</a>.</p>
                     <?php endif; ?>
-                    <form method="post" action="../src/traitement/traitement_entreprise.php">
-                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-                        <input type="hidden" name="action" value="creer">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="nom_entreprise">Nom</label>
-                                <input type="text" id="nom_entreprise" name="nom_entreprise" required maxlength="150"
-                                       value="<?= htmlspecialchars($nomSaisi) ?>" placeholder="Nom de l'entreprise" class="form-control">
-                            </div>
-                            <div class="form-group">
-                                <label for="adresse">Adresse</label>
-                                <input type="text" id="adresse" name="adresse" required maxlength="255"
-                                       value="<?= htmlspecialchars($adresseSaisie) ?>" placeholder="Adresse complète" class="form-control">
-                            </div>
-                            <div class="form-group">
-                                <label for="site_web">Site web</label>
-                                <input type="url" id="site_web" name="site_web" required maxlength="255"
-                                       placeholder="https://www.entreprise.fr"
-                                       value="<?= htmlspecialchars($siteWebSaisi) ?>" class="form-control">
-                            </div>
-                            <div>
-                                <button type="submit" class="btn">➕ Ajouter</button>
-                            </div>
-                        </div>
-                    </form>
+                    <?php
+                    $formAction = '../src/traitement/traitement_entreprise.php';
+                    $formCsrf = $_SESSION['csrf'];
+                    $formValeurs = ['nom_entreprise' => $nomSaisi, 'adresse' => $adresseSaisie, 'site_web' => $siteWebSaisi];
+                    $formRetour = null;
+                    $formPrefix = 'entreprise';
+                    require __DIR__ . '/../views/entreprises/formulaireEntreprise.php';
+                    ?>
                 <?php endif; ?>
             </div>
         </div>

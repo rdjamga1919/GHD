@@ -1,9 +1,9 @@
 <?php
-ob_start();
 session_start();
 
 require_once __DIR__ . '/../src/inclues/authentification.php';
 require_once __DIR__ . '/../src/repository/OffreRepository.php';
+require_once __DIR__ . '/../src/repository/CandidatureRepository.php';
 
 // Vérification que l'utilisateur est connecté
 requireLogin();
@@ -18,7 +18,8 @@ $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $offre = null;
 
 if ($id !== false && $id !== null && $id > 0) {
-    $offre = (new OffreRepository())->getOffreAvecEntreprise($id);
+    $offreRepo = new OffreRepository();
+    $offre = $offreRepo->getOffreAvecEntreprise($id);
 }
 
 // Si l'offre n'existe pas, renvoyer une erreur 404
@@ -34,6 +35,24 @@ unset($_SESSION['flash']);
 $estProprietaire = $offre !== null
     && ($_SESSION['role'] ?? '') === 'partenaire'
     && (int) $offre['ref_utilisateur'] === (int) $_SESSION['utilisateur_id'];
+
+$peutVoirCandidatures = $offre !== null
+    && ($_SESSION['role'] ?? '') === 'partenaire'
+    && $offreRepo->getOffrePourCandidatures((int) $id, (int) $_SESSION['utilisateur_id']) !== null;
+
+// Parcours étudiant : bouton « Postuler » et détection d'une candidature déjà envoyée
+$estEtudiant = hasRole('etudiant');
+$aDejaPostule = false;
+if ($offre !== null && $estEtudiant) {
+    try {
+        $aDejaPostule = (new CandidatureRepository())->candidatureExiste(
+            (int) $_SESSION['utilisateur_id'],
+            (int) $offre['id_offre']
+        );
+    } catch (PDOException $e) {
+        error_log('Erreur offre_detail (candidature) : ' . $e->getMessage());
+    }
+}
 
 // Inclusion de la vue associée pour l'affichage
 require __DIR__ . '/../views/layouts/header.php';

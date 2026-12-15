@@ -85,9 +85,27 @@
                         <button type="submit" class="btn btn-danger">Fermer l'offre</button>
                     </form>
                 <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($peutVoirCandidatures): ?>
+            <p>
                 <a href="candidatures_recues.php?id=<?= (int) $offre['id_offre'] ?>" class="btn">
                     Voir les candidatures reçues
                 </a>
+            </p>
+        <?php endif; ?>
+
+        <?php if ($estEtudiant): ?>
+            <div class="actions-group">
+                <?php if (!$ouverte): ?>
+                    <p>Cette offre est fermée : les candidatures ne sont plus acceptées.</p>
+                <?php elseif ($aDejaPostule): ?>
+                    <span class="tag tag--success">Vous avez déjà postulé à cette offre</span>
+                    <a href="mes_candidatures.php" class="btn btn-ghost">Voir mes candidatures</a>
+                <?php else: ?>
+                    <a href="postuler.php?id=<?= (int) $offre['id_offre'] ?>" class="btn">Postuler</a>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 

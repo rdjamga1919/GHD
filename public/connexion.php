@@ -1,5 +1,4 @@
 <?php
-ob_start();
 session_start();
 $erreur = $_SESSION['erreur_connexion'] ?? null;
 unset($_SESSION['erreur_connexion']);
@@ -29,6 +28,7 @@ unset($_SESSION['erreur_connexion']);
             </div>
 
             <button type="submit" class="btn">Se connecter</button>
+            <a href="mot_de_passe_oublie.php">Mot de passe oublié ?</a>
         </form>
     </div>
 

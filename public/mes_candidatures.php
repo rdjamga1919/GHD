@@ -1,5 +1,4 @@
 <?php
-ob_start();
 session_start();
 
 require_once __DIR__ . '/../src/bdd/Bdd.php';
@@ -13,10 +12,18 @@ requireRole('etudiant');
 // L'étudiant est celui de la session, confirmé en BDD.
 $idUtilisateur = (int) $_SESSION['utilisateur_id'];
 $etudiant = (new EtudiantRepository())->findById($idUtilisateur);
-if ($etudiant === null || !$etudiant->estValide()) {
-    http_response_code(403);
+if ($etudiant === null || !$etudiant->estActif()) {    http_response_code(403);
     exit('Accès refusé.');
 }
+
+// Jeton CSRF pour les formulaires de retrait
+if (empty($_SESSION['csrf'])) {
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+}
+
+// Message affiché une seule fois (succès ou erreur après un retrait)
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
 
 $erreurs = [];
 $candidatures = [];
@@ -42,6 +49,12 @@ $statuts = [
         <h1 class="page-title">Mes candidatures</h1>
     </div>
 
+    <?php if (is_array($flash) && count($flash) === 2): ?>
+        <div class="message message-<?= $flash[0] === 'succes' ? 'succes' : 'erreur' ?>">
+            <?= htmlspecialchars((string) $flash[1]) ?>
+        </div>
+    <?php endif; ?>
+
     <?php if (!empty($erreurs)): ?>
         <div class="alert alert-error">
             <?php foreach ($erreurs as $msg): ?>
@@ -62,6 +75,7 @@ $statuts = [
                     <th>Date</th>
                     <th>Statut</th>
                     <th>Détail</th>
+                    <th>Action</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -78,11 +92,24 @@ $statuts = [
                             <td>
                                 <a class="btn btn-ghost" href="offre_detail.php?id=<?= (int) $c['id_offre'] ?>">Voir l'offre</a>
                             </td>
+                            <td>
+                                <?php if (in_array($c['statut'], CandidatureRepository::STATUTS_RETRAIT, true)): ?>
+                                    <form method="post" action="../src/traitement/traitement_candidature.php" class="content-flush"
+                                          onsubmit="return confirm('Retirer votre candidature ? Cette action est définitive.');">
+                                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+                                        <input type="hidden" name="action" value="retirer">
+                                        <input type="hidden" name="id_candidature" value="<?= (int) $c['id_candidature'] ?>">
+                                        <button type="submit" class="btn btn-danger">Retirer ma candidature</button>
+                                    </form>
+                                <?php else: ?>
+                                    <span class="caption">Retrait impossible</span>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="5" class="empty-msg">
+                        <td colspan="6" class="empty-msg">
                             Vous n'avez encore postulé à aucune offre.<br><br>
                             <a href="offres.php" class="btn">Consulter les offres</a>
                         </td>

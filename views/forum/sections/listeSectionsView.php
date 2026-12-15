@@ -23,7 +23,7 @@
     <div class="grid-2">
         <?php foreach ($sections as $section): ?>
             <article class="card">
-                <span class="tag forum-tag"><?= echapper(['generale' => 'Tous les membres', 'etudiants' => 'Espace étudiants', 'medecins' => 'Espace médecins'][$section->getAcces()] ?? $section->getAcces()) ?></span>
+                <span class="tag forum-tag"><?= echapper(libellesAccesForum()[$section->getAcces()] ?? $section->getAcces()) ?></span>
                 <h2 class="card-title"><a href="<?= echapper(URL_DETAIL_SECTION . '?id=' . $section->getIdCanal()) ?>"><?= echapper($section->getNomCanal()) ?></a></h2>
                 <p class="lead forum-text"><?= nl2br(echapper($section->getDescription() ?? '')) ?></p>
                 <div class="cluster">

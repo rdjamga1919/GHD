@@ -21,10 +21,9 @@ class EtudiantRepository
     {
         return new Etudiant(
             (int) $row['id_utilisateur'], $row['nom'], $row['prenom'], $row['email'], $row['mot_de_passe'],
-            $row['formation'], (int) $row['ref_etablissement'],
+            $row['formation'], $row['ref_etablissement'] === null ? null : (int) $row['ref_etablissement'],
             $row['cv_etudiant'], (int) $row['id_etudiant'],
-            (bool) $row['est_valide'], $row['date_creation']
-        );
+            $row['statut'], $row['date_creation']        );
     }
 
     public function findAll(): array

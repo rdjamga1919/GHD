@@ -1,5 +1,4 @@
 <?php
-ob_start();
 session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deconnexion'])) {
@@ -86,6 +85,13 @@ switch ($_SESSION['role']) {
         http_response_code(403);
         exit("Accès non autorisé.");
 }
+if (in_array($_SESSION['role'], ['etudiant', 'partenaire'], true)) {
+    $requete = (new Bdd())->getConnexionBdd()->prepare(
+            'SELECT nom, statut FROM Demande_structure WHERE ref_utilisateur = ? ORDER BY id_demande DESC LIMIT 1'
+    );
+    $requete->execute([(int) $_SESSION['utilisateur_id']]);
+    $derniere = $requete->fetch(PDO::FETCH_ASSOC);
+}
 ?>
 <?php require __DIR__ . '/../views/layouts/header.php'; ?>
 
@@ -106,6 +112,9 @@ switch ($_SESSION['role']) {
 }
 ?>
 
+<?php if (in_array($_SESSION['role'], ['etudiant', 'partenaire'], true)): ?>
+    <?php require __DIR__ . '/../views/profils/affiliation.php'; ?>
+<?php endif; ?>
 <form method="post" action="profil.php">
     <button type="submit" name="deconnexion" class="btn">Se déconnecter</button>
 </form>

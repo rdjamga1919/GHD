@@ -1,6 +1,4 @@
 <?php
-ob_start();
-
 session_start();
 
 require_once __DIR__ . '/../src/inclues/authentification.php';
@@ -155,7 +153,7 @@ if (isset($_GET['id'])) {
 
         <h2>Rechercher un établissement</h2>
 
-        <form method="get" action="etablissement.php">
+        <form method="get" action="etablissement.php" class="card cluster">
             <label for="recherche">Nom</label>
 
             <input
@@ -164,10 +162,15 @@ if (isset($_GET['id'])) {
                     name="q"
                     value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>"
                     placeholder="Rechercher un établissement"
-             class="form-control">
+                    class="form-control">
 
             <button type="submit" class="btn">Rechercher</button>
-            <a href="etablissement.php">Réinitialiser</a>
+            <?php if ($peutCreer): ?>
+                <a class="btn btn-secondary" href="#creation">Ajouter un établissement</a>
+            <?php elseif (($_SESSION['role'] ?? '') === 'etudiant'): ?>
+                <a class="btn btn-secondary" href="profil.php#affiliation">Proposer mon établissement</a>
+            <?php endif; ?>
+            <a class="btn btn-ghost" href="etablissement.php">Réinitialiser</a>
         </form>
 
         <h2>Liste des établissements</h2>
@@ -178,35 +181,35 @@ if (isset($_GET['id'])) {
 
         <?php else: ?>
 
-            <div class="table-wrap"><table border="1" cellpadding="8">
-                <thead>
-                <tr>
-                    <th>Nom</th>
-                    <th>Adresse</th>
-                    <th>Action</th>
-                </tr>
-                </thead>
-
-                <tbody>
-                <?php foreach ($etablissements as $e): ?>
+            <div class="table-wrap"><table class="table">
+                    <thead>
                     <tr>
-                        <td>
-                            <?= htmlspecialchars($e->getNom(), ENT_QUOTES, 'UTF-8') ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($e->getAdresse(), ENT_QUOTES, 'UTF-8') ?>
-                        </td>
-
-                        <td>
-                            <a href="etablissement.php?id=<?= (int) $e->getIdEtablissement() ?>">
-                                Voir la fiche
-                            </a>
-                        </td>
+                        <th>Nom</th>
+                        <th>Adresse</th>
+                        <th>Action</th>
                     </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table></div>
+                    </thead>
+
+                    <tbody>
+                    <?php foreach ($etablissements as $e): ?>
+                        <tr>
+                            <td>
+                                <?= htmlspecialchars($e->getNom(), ENT_QUOTES, 'UTF-8') ?>
+                            </td>
+
+                            <td>
+                                <?= htmlspecialchars($e->getAdresse(), ENT_QUOTES, 'UTF-8') ?>
+                            </td>
+
+                            <td>
+                                <a class="btn btn-ghost" href="etablissement.php?id=<?= (int) $e->getIdEtablissement() ?>">
+                                    Voir la fiche
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table></div>
 
         <?php endif; ?>
 
@@ -214,57 +217,16 @@ if (isset($_GET['id'])) {
 
     <?php if ($peutCreer && !isset($_GET['id'])): ?>
 
-        <h2>Ajouter un établissement</h2>
+        <h2 id="creation">Ajouter un établissement</h2>
 
-        <form
-                method="post"
-                action="../src/traitement/traitement_etablissement.php"
-        >
-            <input
-                    type="hidden"
-                    name="csrf"
-                    value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>"
-            >
-            <p>
-                <label for="nom">Nom de l'établissement</label>
-                <input
-                        type="text"
-                        id="nom"
-                        name="nom_etablissement"
-                        maxlength="150"
-                        required
-                        value="<?= htmlspecialchars($ancien['nom_etablissement'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                 class="form-control">
-            </p>
-
-            <p>
-                <label for="adresse">Adresse</label>
-                <input
-                        type="text"
-                        id="adresse"
-                        name="adresse"
-                        maxlength="255"
-                        required
-                        value="<?= htmlspecialchars($ancien['adresse'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                 class="form-control">
-            </p>
-
-            <p>
-                <label for="site_web">Site web</label>
-                <input
-                        type="url"
-                        id="site_web"
-                        name="site_web"
-                        maxlength="255"
-                        required
-                        placeholder="https://www.exemple.fr"
-                        value="<?= htmlspecialchars($ancien['site_web'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                 class="form-control">
-            </p>
-
-            <button type="submit" class="btn">Ajouter l'établissement</button>
-
-        </form>
+        <?php
+        $formAction = '../src/traitement/traitement_etablissement.php';
+        $formCsrf = $_SESSION['csrf'];
+        $formValeurs = $ancien;
+        $formRetour = null;
+        $formPrefix = 'etablissement';
+        require __DIR__ . '/../views/etablissements/formulaireEtablissement.php';
+        ?>
 
     <?php endif; ?>
 

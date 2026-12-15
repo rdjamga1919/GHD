@@ -5,6 +5,14 @@ require_once __DIR__ . '/../modele/Candidature.php';
 
 class CandidatureRepository
 {
+    /** Statuts pour lesquels un étudiant peut retirer sa candidature (« en_attente » : pas encore traitée). */
+    public const STATUTS_RETRAIT = ['en_attente'];
+
+    public const DECISIONS_PARTENAIRE = [
+        'accepter' => 'accepte',
+        'refuser' => 'bloque',
+    ];
+
     private $connexionBdd;
 
     public function __construct()
@@ -94,8 +102,10 @@ class CandidatureRepository
             FROM Candidature c
             JOIN Offre o ON o.id_offre = c.ref_offre
             JOIN Utilisateur u ON u.id_utilisateur = c.ref_utilisateur
+            JOIN Partenaire auteur ON auteur.ref_utilisateur = o.ref_utilisateur
+            JOIN Partenaire gestionnaire ON gestionnaire.ref_entreprise = auteur.ref_entreprise
             WHERE c.ref_offre = :id_offre
-              AND o.ref_utilisateur = :id_utilisateur
+              AND gestionnaire.ref_utilisateur = :id_utilisateur
             ORDER BY c.date_candidature DESC";
 
         $req = $this->connexionBdd->prepare($sql);
@@ -107,6 +117,41 @@ class CandidatureRepository
 
         return $req->fetchAll(PDO::FETCH_ASSOC);
     }
+    // Le statut et l'entreprise sont vérifiés dans la mise à jour elle-même.
+    public function traiterCandidaturePartenaire(
+        int $idCandidature,
+        int $idOffre,
+        int $idUtilisateur,
+        string $decision
+    ): bool {
+        $statut = self::DECISIONS_PARTENAIRE[$decision] ?? null;
+        if ($statut === null) {
+            return false;
+        }
+
+        $sql = "UPDATE Candidature SET statut = :statut
+                WHERE id_candidature = :id_candidature
+                  AND ref_offre = :id_offre
+                  AND statut = 'en_attente'
+                  AND EXISTS (
+                      SELECT 1 FROM Offre o
+                      JOIN Partenaire auteur ON auteur.ref_utilisateur = o.ref_utilisateur
+                      JOIN Partenaire gestionnaire ON gestionnaire.ref_entreprise = auteur.ref_entreprise
+                      WHERE o.id_offre = Candidature.ref_offre
+                        AND gestionnaire.ref_utilisateur = :id_utilisateur
+                  )";
+
+        $req = $this->connexionBdd->prepare($sql);
+        $req->execute([
+            'statut' => $statut,
+            'id_candidature' => $idCandidature,
+            'id_offre' => $idOffre,
+            'id_utilisateur' => $idUtilisateur,
+        ]);
+
+        return $req->rowCount() === 1;
+    }
+
     /**
      * Récupère toutes les candidatures d'un étudiant
      * avec les informations de l'offre et de l'entreprise.
@@ -142,5 +187,55 @@ class CandidatureRepository
         $req->execute();
 
         return $req->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Indique si l'étudiant a déjà postulé à cette offre.
+     */
+    public function candidatureExiste(int $idUtilisateur, int $idOffre): bool
+    {
+        $sql = "SELECT 1 FROM candidature
+                WHERE ref_utilisateur = :idUtilisateur AND ref_offre = :idOffre
+                LIMIT 1";
+        $req = $this->connexionBdd->prepare($sql);
+        $req->bindValue(':idUtilisateur', $idUtilisateur, PDO::PARAM_INT);
+        $req->bindValue(':idOffre', $idOffre, PDO::PARAM_INT);
+        $req->execute();
+        return (bool) $req->fetchColumn();
+    }
+
+    /**
+     * Candidature appartenant à cet étudiant, ou null si elle n'existe pas
+     * ou appartient à quelqu'un d'autre (les deux cas sont volontairement indiscernables).
+     */
+    public function getCandidatureDeEtudiant(int $idCandidature, int $idUtilisateur): ?array
+    {
+        $sql = "SELECT id_candidature, statut, ref_offre
+                FROM candidature
+                WHERE id_candidature = :idCandidature AND ref_utilisateur = :idUtilisateur";
+        $req = $this->connexionBdd->prepare($sql);
+        $req->bindValue(':idCandidature', $idCandidature, PDO::PARAM_INT);
+        $req->bindValue(':idUtilisateur', $idUtilisateur, PDO::PARAM_INT);
+        $req->execute();
+        $row = $req->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    /**
+     * Retire (supprime) la candidature d'un étudiant.
+     * La propriété ET le statut sont vérifiés dans la requête de suppression elle-même :
+     * on ne peut jamais supprimer la candidature d'un autre, ni une candidature déjà traitée.
+     *
+     * @return bool true si exactement une candidature a été supprimée
+     */
+    public function retirerCandidature(int $idCandidature, int $idUtilisateur): bool
+    {
+        $statuts = self::STATUTS_RETRAIT;
+        $marqueurs = implode(',', array_fill(0, count($statuts), '?'));
+        $sql = "DELETE FROM candidature
+                WHERE id_candidature = ? AND ref_utilisateur = ? AND statut IN ($marqueurs)";
+        $req = $this->connexionBdd->prepare($sql);
+        $req->execute(array_merge([$idCandidature, $idUtilisateur], $statuts));
+        return $req->rowCount() === 1;
     }
 }

@@ -74,16 +74,16 @@ if ($motDePasse !== $confirmation) {
     retourInscription('Les mots de passe ne correspondent pas.');
 }
 
-$refEtablissement = filter_var($valeurs['ref_etablissement'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-$refEntreprise = filter_var($valeurs['ref_entreprise'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$refEtablissement = $valeurs['ref_etablissement'] === '' ? null : filter_var($valeurs['ref_etablissement'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$refEntreprise = $valeurs['ref_entreprise'] === '' ? null : filter_var($valeurs['ref_entreprise'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if ($role === 'etudiant' && ($valeurs['formation'] === '' || $refEtablissement === false)) {
-    retourInscription('Veuillez renseigner votre formation et choisir un établissement.');
+    retourInscription('Veuillez renseigner votre formation et vérifier l’établissement si sélectionné.');
 }
 if ($role === 'medecin' && $valeurs['numero_rpps'] === '') {
     retourInscription('Veuillez renseigner votre numéro RPPS.');
 }
 if ($role === 'partenaire' && ($valeurs['poste'] === '' || $refEntreprise === false)) {
-    retourInscription('Veuillez renseigner votre poste et choisir une entreprise.');
+    retourInscription('Veuillez renseigner votre poste et vérifier l’entreprise si sélectionnée.');
 }
 
 $pdo = null;
@@ -95,10 +95,13 @@ try {
     }
 
     if ($role === 'etudiant') {
-        $stmt = $pdo->prepare('SELECT COUNT(*) FROM Etablissement WHERE id_etablissement = :id');
-        $stmt->execute(['id' => $refEtablissement]);
-        if ((int) $stmt->fetchColumn() === 0) {
-            retourInscription('Veuillez choisir un établissement existant.');
+        if ($refEtablissement !== null) {
+            $stmt = $pdo->prepare('SELECT COUNT(*) FROM Etablissement WHERE id_etablissement = :id');
+            $stmt->execute(['id' => $refEtablissement]);
+            if ((int) $stmt->fetchColumn() === 0) {
+                retourInscription('Veuillez choisir un établissement existant.');
+            }
+
         }
         $utilisateur = new Etudiant(null, $nom, $prenom, $email, $motDePasse, $valeurs['formation'], $refEtablissement);
         $repository = new EtudiantRepository($pdo);
@@ -111,10 +114,13 @@ try {
         $utilisateur = new Medecin(null, $nom, $prenom, $email, $motDePasse, $valeurs['numero_rpps']);
         $repository = new MedecinRepository($pdo);
     } else {
-        $stmt = $pdo->prepare('SELECT COUNT(*) FROM Entreprise WHERE id_entreprise = :id');
-        $stmt->execute(['id' => $refEntreprise]);
-        if ((int) $stmt->fetchColumn() === 0) {
-            retourInscription('Veuillez choisir une entreprise existante.');
+        if ($refEntreprise !== null) {
+            $stmt = $pdo->prepare('SELECT COUNT(*) FROM Entreprise WHERE id_entreprise = :id');
+            $stmt->execute(['id' => $refEntreprise]);
+            if ((int) $stmt->fetchColumn() === 0) {
+                retourInscription('Veuillez choisir une entreprise existante.');
+            }
+
         }
         $utilisateur = new Partenaire(null, $nom, $prenom, $email, $motDePasse, $valeurs['poste'], $refEntreprise);
         $repository = new PartenaireRepository($pdo);
