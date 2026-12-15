@@ -16,6 +16,11 @@ $role = $_GET['role'] ?? '';
 
 // Filtrer les utilisateurs
 $resultats = [];
+$domaines = (new Bdd())->getConnexionBdd()->query(
+        'SELECT m.ref_utilisateur,s.libelle_specialite
+     FROM Medecin m JOIN Posseder p ON p.ref_medecin=m.id_medecin
+     JOIN Specialite s ON s.id_specialite=p.ref_specialite ORDER BY s.libelle_specialite'
+)->fetchAll(PDO::FETCH_GROUP | PDO::FETCH_COLUMN);
 
 foreach ($utilisateurs as $utilisateur) {
 
@@ -37,7 +42,7 @@ foreach ($utilisateurs as $utilisateur) {
     // Rechercher dans le nom et le prénom
     $nomComplet = $utilisateur->getNom() . ' ' . $utilisateur->getPrenom();
 
-    if ($recherche !== '' && stripos($nomComplet, $recherche) === false) {
+    if ($recherche !== '' && mb_stripos($nomComplet.' '.implode(' ', $domaines[$utilisateur->getIdUtilisateur()]??[]), $recherche) === false) {
         continue;
     }
 
@@ -61,7 +66,7 @@ foreach ($utilisateurs as $utilisateur) {
                     type="text"
                     name="recherche"
                     class="form-control"
-                    placeholder="Rechercher un nom ou prénom"
+                    placeholder="Nom, prénom ou spécialité"
                     value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>"
             >
 
@@ -107,6 +112,7 @@ foreach ($utilisateurs as $utilisateur) {
                 <th scope="col">Nom</th>
                 <th scope="col">Prénom</th>
                 <th scope="col">Rôle</th>
+                <th scope="col">Spécialités</th>
             </tr>
             </thead>
 
@@ -126,9 +132,24 @@ foreach ($utilisateurs as $utilisateur) {
                         <?= htmlspecialchars($utilisateur->getPrenom(), ENT_QUOTES, 'UTF-8') ?>
                     </td>
                     <td>
-                        <span class="tag tag--<?= htmlspecialchars($roleProfil, ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars(ucfirst($roleProfil), ENT_QUOTES, 'UTF-8') ?>
-                        </span>
+    <span class="tag tag--<?= htmlspecialchars($roleProfil, ENT_QUOTES, 'UTF-8') ?>">
+        <?= htmlspecialchars(ucfirst($roleProfil), ENT_QUOTES, 'UTF-8') ?>
+    </span>
+                    </td>
+                    <td>
+                        <?php if (!empty($domaines[$id])): ?>
+                            <div class="annuaire-specialites">
+                                <?php foreach ($domaines[$id] as $specialite): ?>
+                                    <span class="tag tag--specialite">
+                    <?= htmlspecialchars($specialite, ENT_QUOTES, 'UTF-8') ?>
+                </span>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php elseif ($roleProfil === 'medecin'): ?>
+                            <span>Aucune spécialité renseignée</span>
+                        <?php else: ?>
+                            <span aria-label="Sans objet">—</span>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
