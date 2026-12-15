@@ -51,7 +51,7 @@ try {
                     required
                     placeholder="Votre nom"
                     value="<?= htmlspecialchars($nom ?? '', ENT_QUOTES, 'UTF-8') ?>"
-             class="form-control">
+                    class="form-control">
         </div>
 
         <!-- Prénom -->
@@ -65,7 +65,7 @@ try {
                     required
                     placeholder="Votre prénom"
                     value="<?= htmlspecialchars($prenom ?? '', ENT_QUOTES, 'UTF-8') ?>"
-             class="form-control">
+                    class="form-control">
         </div>
 
         <!-- Email -->
@@ -79,7 +79,7 @@ try {
                     required
                     placeholder="votre@email.com"
                     value="<?= htmlspecialchars($email ?? '', ENT_QUOTES, 'UTF-8') ?>"
-             class="form-control">
+                    class="form-control">
         </div>
 
         <!-- Mot de passe -->
@@ -92,7 +92,7 @@ try {
                     minlength="8"
                     required
                     placeholder="••••••••"
-             class="form-control">
+                    class="form-control">
         </div>
 
         <!-- Confirmation -->
@@ -105,7 +105,7 @@ try {
                     minlength="8"
                     required
                     placeholder="••••••••"
-             class="form-control">
+                    class="form-control">
         </div>
 
         <!-- Rôle -->
@@ -129,7 +129,7 @@ try {
             <div class="champ">
                 <label for="ref_etablissement">Établissement</label>
                 <select id="ref_etablissement" name="ref_etablissement" disabled class="form-control">
-                    <option value="">-- Choisir un établissement --</option>
+                    <option value="">Choisir plus tard</option>
                     <?php foreach ($etablissements as $etablissement): ?>
                         <option value="<?= (int) $etablissement->getIdEtablissement() ?>"
                                 <?= (string) ($valeurs['ref_etablissement'] ?? '') === (string) $etablissement->getIdEtablissement() ? 'selected' : '' ?>>
@@ -137,9 +137,7 @@ try {
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <?php if (empty($etablissements)): ?>
-                    <p>Aucun établissement disponible : l'inscription étudiante nécessite un établissement existant.</p>
-                <?php endif; ?>
+                <small>Facultatif. Tu pourras choisir ou proposer une structure depuis ton profil.</small>
             </div>
         </div>
 
@@ -162,7 +160,7 @@ try {
             <div class="champ">
                 <label for="ref_entreprise">Entreprise</label>
                 <select id="ref_entreprise" name="ref_entreprise" disabled class="form-control">
-                    <option value="">-- Choisir une entreprise --</option>
+                    <option value="">Choisir plus tard</option>
                     <?php foreach ($entreprises as $entreprise): ?>
                         <option value="<?= (int) $entreprise->getIdEntreprise() ?>"
                                 <?= (string) ($valeurs['ref_entreprise'] ?? '') === (string) $entreprise->getIdEntreprise() ? 'selected' : '' ?>>
@@ -170,9 +168,7 @@ try {
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <?php if (empty($entreprises)): ?>
-                    <p>Aucune entreprise disponible : l'inscription partenaire nécessite une entreprise existante.</p>
-                <?php endif; ?>
+                <small>Facultatif. Tu pourras choisir ou proposer une structure depuis ton profil.</small>
             </div>
         </div>
 
@@ -200,7 +196,7 @@ try {
             bloc.hidden = !actif;
             bloc.querySelectorAll('input, select').forEach(function (champ) {
                 champ.disabled = !actif;
-                champ.required = actif;
+                champ.required = actif && !['ref_entreprise', 'ref_etablissement'].includes(champ.name);
             });
         });
     }

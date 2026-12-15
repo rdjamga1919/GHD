@@ -31,8 +31,8 @@
 
         <div class="form-group space-after-lg">
             <label for="etablissement">Mon établissement :</label>
-            <select name="etablissement" id="etablissement" class="form-control" required>
-                <option value="">-- Choisir un établissement --</option>
+            <select name="etablissement" id="etablissement" class="form-control">
+                <option value="">Aucun établissement</option>
                 <?php foreach ($etablissements as $etablissement): ?>
                     <option
                             value="<?= (int) $etablissement->getIdEtablissement() ?>"

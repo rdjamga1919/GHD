@@ -21,7 +21,7 @@ class PartenaireRepository
     {
         return new Partenaire(
             (int) $row['id_utilisateur'], $row['nom'], $row['prenom'], $row['email'], $row['mot_de_passe'],
-            $row['poste'], (int) $row['ref_entreprise'], (int) $row['id_partenaire'],
+            $row['poste'], $row['ref_entreprise'] === null ? null : (int) $row['ref_entreprise'], (int) $row['id_partenaire'],
             $row['statut'], $row['date_creation']        );
     }
 

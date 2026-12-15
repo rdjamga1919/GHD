@@ -17,15 +17,15 @@ $succes = $_SESSION['succes_etablissement'] ?? '';
 $ancien = $_SESSION['ancien_etablissement'] ?? [];
 
 unset(
-    $_SESSION['erreurs_etablissement'],
-    $_SESSION['succes_etablissement'],
-    $_SESSION['ancien_etablissement']
+        $_SESSION['erreurs_etablissement'],
+        $_SESSION['succes_etablissement'],
+        $_SESSION['ancien_etablissement']
 );
 
 // Liste ou fiche détaillée
 $recherche = is_string($_GET['q'] ?? null)
-    ? trim($_GET['q'])
-    : '';
+        ? trim($_GET['q'])
+        : '';
 $etablissement = null;
 $etablissements = [];
 
@@ -42,187 +42,194 @@ if (isset($_GET['id'])) {
     }
 } else {
     $etablissements = ($recherche !== '')
-        ? $repo->rechercherParNom($recherche)
-        : $repo->findAll();
+            ? $repo->rechercherParNom($recherche)
+            : $repo->findAll();
 }
 
 ?>
 
 <?php require __DIR__ . '/../views/layouts/header.php'; ?>
 
-    <section>
+<section>
 
-        <h1 class="page-title">Établissements d'enseignement</h1>
+    <h1 class="page-title">Établissements d'enseignement</h1>
 
-        <?php foreach ($erreurs as $erreur): ?>
-            <p class="text-danger">
-                <?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?>
-            </p>
-        <?php endforeach; ?>
+    <?php foreach ($erreurs as $erreur): ?>
+        <p class="text-danger">
+            <?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?>
+        </p>
+    <?php endforeach; ?>
 
-        <?php if ($succes !== ''): ?>
-            <p class="text-success">
-                <?= htmlspecialchars($succes, ENT_QUOTES, 'UTF-8') ?>
-            </p>
-        <?php endif; ?>
+    <?php if ($succes !== ''): ?>
+        <p class="text-success">
+            <?= htmlspecialchars($succes, ENT_QUOTES, 'UTF-8') ?>
+        </p>
+    <?php endif; ?>
 
-        <?php if ($etablissement !== null): ?>
+    <?php if ($etablissement !== null): ?>
 
-            <h2>
-                <?= htmlspecialchars($etablissement->getNom(), ENT_QUOTES, 'UTF-8') ?>
-            </h2>
+        <h2>
+            <?= htmlspecialchars($etablissement->getNom(), ENT_QUOTES, 'UTF-8') ?>
+        </h2>
 
-            <p>
-                <strong>Adresse :</strong>
-                <?= htmlspecialchars($etablissement->getAdresse(), ENT_QUOTES, 'UTF-8') ?>
-            </p>
+        <p>
+            <strong>Adresse :</strong>
+            <?= htmlspecialchars($etablissement->getAdresse(), ENT_QUOTES, 'UTF-8') ?>
+        </p>
 
-            <p>
-                <strong>Site web :</strong>
-                <a
-                        href="<?= htmlspecialchars($etablissement->getSiteWeb(), ENT_QUOTES, 'UTF-8') ?>"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                >
-                    <?= htmlspecialchars($etablissement->getSiteWeb(), ENT_QUOTES, 'UTF-8') ?>
-                </a>
-            </p>
+        <p>
+            <strong>Site web :</strong>
+            <a
+                    href="<?= htmlspecialchars($etablissement->getSiteWeb(), ENT_QUOTES, 'UTF-8') ?>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+            >
+                <?= htmlspecialchars($etablissement->getSiteWeb(), ENT_QUOTES, 'UTF-8') ?>
+            </a>
+        </p>
 
-            <a href="etablissement.php">Retour à la liste</a>
-
-
-            <?php if ($peutCreer): ?>
-
-                <?php if (!isset($_GET['modifier'])): ?>
-
-                    <p>
-                        <a href="etablissement.php?id=<?= (int) $etablissement->getIdEtablissement() ?>&modifier=1">
-                            Modifier l'établissement
-                        </a>
-                    </p>
-
-                <?php else: ?>
-
-                    <h2>Modifier l'établissement</h2>
-
-                    <form method="post" action="../src/traitement/traitement_etablissement.php">
-
-                        <input type="hidden" name="csrf"
-                               value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
-
-                        <input type="hidden" name="action" value="modifier">
-
-                        <input type="hidden" name="id_etablissement"
-                               value="<?= (int) $etablissement->getIdEtablissement() ?>">
-
-                        <p>
-                            <label for="nom">Nom de l'établissement</label>
-                            <input type="text" id="nom" name="nom_etablissement"
-                                   maxlength="150" required
-                                   value="<?= htmlspecialchars($ancien['nom_etablissement'] ?? $etablissement->getNom(), ENT_QUOTES, 'UTF-8') ?>" class="form-control">
-                        </p>
-
-                        <p>
-                            <label for="adresse">Adresse</label>
-                            <input type="text" id="adresse" name="adresse"
-                                   maxlength="255" required
-                                   value="<?= htmlspecialchars($ancien['adresse'] ?? $etablissement->getAdresse(), ENT_QUOTES, 'UTF-8') ?>" class="form-control">
-                        </p>
-
-                        <p>
-                            <label for="site_web">Site web</label>
-                            <input type="url" id="site_web" name="site_web"
-                                   maxlength="255" required
-                                   value="<?= htmlspecialchars($ancien['site_web'] ?? $etablissement->getSiteWeb(), ENT_QUOTES, 'UTF-8') ?>" class="form-control">
-                        </p>
-
-                        <button type="submit" class="btn">Enregistrer les modifications</button>
-
-                        <a href="etablissement.php?id=<?= (int) $etablissement->getIdEtablissement() ?>">
-                            Annuler
-                        </a>
-
-                    </form>
-
-                <?php endif; ?>
-
-            <?php endif; ?>
+        <a href="etablissement.php">Retour à la liste</a>
 
 
-        <?php elseif (!isset($_GET['id'])): ?>
+        <?php if ($peutCreer): ?>
 
-            <h2>Rechercher un établissement</h2>
+            <?php if (!isset($_GET['modifier'])): ?>
 
-            <form method="get" action="etablissement.php">
-                <label for="recherche">Nom</label>
-
-                <input
-                        type="text"
-                        id="recherche"
-                        name="q"
-                        value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>"
-                        placeholder="Rechercher un établissement"
-                        class="form-control">
-
-                <button type="submit" class="btn">Rechercher</button>
-                <a href="etablissement.php">Réinitialiser</a>
-            </form>
-
-            <h2>Liste des établissements</h2>
-
-            <?php if (empty($etablissements)): ?>
-
-                <p>Aucun établissement trouvé.</p>
+                <p>
+                    <a href="etablissement.php?id=<?= (int) $etablissement->getIdEtablissement() ?>&modifier=1">
+                        Modifier l'établissement
+                    </a>
+                </p>
 
             <?php else: ?>
 
-                <div class="table-wrap"><table border="1" cellpadding="8">
-                        <thead>
-                        <tr>
-                            <th>Nom</th>
-                            <th>Adresse</th>
-                            <th>Action</th>
-                        </tr>
-                        </thead>
+                <h2>Modifier l'établissement</h2>
 
-                        <tbody>
-                        <?php foreach ($etablissements as $e): ?>
-                            <tr>
-                                <td>
-                                    <?= htmlspecialchars($e->getNom(), ENT_QUOTES, 'UTF-8') ?>
-                                </td>
+                <form method="post" action="../src/traitement/traitement_etablissement.php">
 
-                                <td>
-                                    <?= htmlspecialchars($e->getAdresse(), ENT_QUOTES, 'UTF-8') ?>
-                                </td>
+                    <input type="hidden" name="csrf"
+                           value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
 
-                                <td>
-                                    <a href="etablissement.php?id=<?= (int) $e->getIdEtablissement() ?>">
-                                        Voir la fiche
-                                    </a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table></div>
+                    <input type="hidden" name="action" value="modifier">
+
+                    <input type="hidden" name="id_etablissement"
+                           value="<?= (int) $etablissement->getIdEtablissement() ?>">
+
+                    <p>
+                        <label for="nom">Nom de l'établissement</label>
+                        <input type="text" id="nom" name="nom_etablissement"
+                               maxlength="150" required
+                               value="<?= htmlspecialchars($ancien['nom_etablissement'] ?? $etablissement->getNom(), ENT_QUOTES, 'UTF-8') ?>" class="form-control">
+                    </p>
+
+                    <p>
+                        <label for="adresse">Adresse</label>
+                        <input type="text" id="adresse" name="adresse"
+                               maxlength="255" required
+                               value="<?= htmlspecialchars($ancien['adresse'] ?? $etablissement->getAdresse(), ENT_QUOTES, 'UTF-8') ?>" class="form-control">
+                    </p>
+
+                    <p>
+                        <label for="site_web">Site web</label>
+                        <input type="url" id="site_web" name="site_web"
+                               maxlength="255" required
+                               value="<?= htmlspecialchars($ancien['site_web'] ?? $etablissement->getSiteWeb(), ENT_QUOTES, 'UTF-8') ?>" class="form-control">
+                    </p>
+
+                    <button type="submit" class="btn">Enregistrer les modifications</button>
+
+                    <a href="etablissement.php?id=<?= (int) $etablissement->getIdEtablissement() ?>">
+                        Annuler
+                    </a>
+
+                </form>
 
             <?php endif; ?>
 
         <?php endif; ?>
 
-        <?php if ($peutCreer && !isset($_GET['id'])): ?>
 
-            <h2>Ajouter un établissement</h2>
+    <?php elseif (!isset($_GET['id'])): ?>
 
-            <?php
-            $actionFormulaire = '../src/traitement/traitement_etablissement.php';
-            $retourFormulaire = '';
-            $prefixeId = '';
-            require __DIR__ . '/../views/referentiels/formulaireEtablissementView.php';
-            ?>
+        <h2>Rechercher un établissement</h2>
+
+        <form method="get" action="etablissement.php" class="card cluster">
+            <label for="recherche">Nom</label>
+
+            <input
+                    type="text"
+                    id="recherche"
+                    name="q"
+                    value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>"
+                    placeholder="Rechercher un établissement"
+                    class="form-control">
+
+            <button type="submit" class="btn">Rechercher</button>
+            <?php if ($peutCreer): ?>
+                <a class="btn btn-secondary" href="#creation">Ajouter un établissement</a>
+            <?php elseif (($_SESSION['role'] ?? '') === 'etudiant'): ?>
+                <a class="btn btn-secondary" href="profil.php#affiliation">Proposer mon établissement</a>
+            <?php endif; ?>
+            <a class="btn btn-ghost" href="etablissement.php">Réinitialiser</a>
+        </form>
+
+        <h2>Liste des établissements</h2>
+
+        <?php if (empty($etablissements)): ?>
+
+            <p>Aucun établissement trouvé.</p>
+
+        <?php else: ?>
+
+            <div class="table-wrap"><table class="table">
+                    <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Adresse</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <?php foreach ($etablissements as $e): ?>
+                        <tr>
+                            <td>
+                                <?= htmlspecialchars($e->getNom(), ENT_QUOTES, 'UTF-8') ?>
+                            </td>
+
+                            <td>
+                                <?= htmlspecialchars($e->getAdresse(), ENT_QUOTES, 'UTF-8') ?>
+                            </td>
+
+                            <td>
+                                <a class="btn btn-ghost" href="etablissement.php?id=<?= (int) $e->getIdEtablissement() ?>">
+                                    Voir la fiche
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table></div>
 
         <?php endif; ?>
 
-    </section>
+    <?php endif; ?>
+
+    <?php if ($peutCreer && !isset($_GET['id'])): ?>
+
+        <h2 id="creation">Ajouter un établissement</h2>
+
+        <?php
+        $formAction = '../src/traitement/traitement_etablissement.php';
+        $formCsrf = $_SESSION['csrf'];
+        $formValeurs = $ancien;
+        $formRetour = null;
+        $formPrefix = 'etablissement';
+        require __DIR__ . '/../views/etablissements/formulaireEtablissement.php';
+        ?>
+
+    <?php endif; ?>
+
+</section>
 
 <?php require __DIR__ . '/../views/layouts/footer.php'; ?>

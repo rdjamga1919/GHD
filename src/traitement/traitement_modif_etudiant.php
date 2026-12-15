@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Récupérer les données envoyées
     $formation = trim($_POST['formation'] ?? '');
-    $idEtablissement = filter_input(
+    $idEtablissement = ($_POST['etablissement'] ?? null) === '' ? null : filter_input(
         INPUT_POST,
         'etablissement',
         FILTER_VALIDATE_INT
@@ -43,11 +43,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $_SESSION['flash'] = ['erreur', 'La formation est obligatoire.'];
 
-    } elseif (!$idEtablissement || $idEtablissement <= 0) {
+    } elseif ($idEtablissement !== null && $idEtablissement <= 0) {
 
         $_SESSION['flash'] = ['erreur', 'Veuillez choisir un établissement.'];
 
-    } elseif ($repoEtablissement->findById($idEtablissement) === null) {
+    } elseif ($idEtablissement !== null && $repoEtablissement->findById($idEtablissement) === null) {
 
         $_SESSION['flash'] = ['erreur', "L'établissement sélectionné n'existe pas."];
 

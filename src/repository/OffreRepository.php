@@ -123,7 +123,7 @@ class OffreRepository{
 
     public function partenaireExiste(int $idUtilisateur): bool
     {
-        $req = $this->connexionBdd->prepare('SELECT 1 FROM partenaire WHERE ref_utilisateur = :u LIMIT 1');
+        $req = $this->connexionBdd->prepare('SELECT 1 FROM Partenaire WHERE ref_utilisateur = :u AND ref_entreprise IS NOT NULL LIMIT 1');
         $req->execute(['u' => $idUtilisateur]);
         return (bool) $req->fetchColumn();
     }

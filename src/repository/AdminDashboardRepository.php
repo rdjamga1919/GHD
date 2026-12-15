@@ -24,30 +24,30 @@ class AdminDashboardRepository
     public function getStatistiques(): array
     {
         $sql = "SELECT
-                    (SELECT COUNT(*) 
-                     FROM utilisateur)                            
+                    (SELECT COUNT(*)
+                     FROM utilisateur)
                         AS utilisateurs,
-    
-                    (SELECT COUNT(*) 
-                     FROM utilisateur 
-                     WHERE role = 'etudiant')     
+
+                    (SELECT COUNT(*)
+                     FROM utilisateur
+                     WHERE role = 'etudiant')
                         AS etudiants,
-    
-                    (SELECT COUNT(*) 
-                     FROM utilisateur 
-                     WHERE role = 'medecin')      
+
+                    (SELECT COUNT(*)
+                     FROM utilisateur
+                     WHERE role = 'medecin')
                         AS medecins,
-    
-                    (SELECT COUNT(*) 
-                     FROM utilisateur 
-                     WHERE role = 'partenaire')   
+
+                    (SELECT COUNT(*)
+                     FROM utilisateur
+                     WHERE role = 'partenaire')
                         AS partenaires,
-    
-                    (SELECT COUNT(*) 
-                     FROM utilisateur 
-                     WHERE role = 'gestionnaire') 
+
+                    (SELECT COUNT(*)
+                     FROM utilisateur
+                     WHERE role = 'gestionnaire')
                         AS gestionnaires,
-    
+
                     (SELECT COUNT(*) FROM Utilisateur
                     WHERE statut = 'en_attente')
                         AS a_valider,
@@ -58,22 +58,24 @@ class AdminDashboardRepository
 
                     (SELECT COUNT(*) FROM Utilisateur
                     WHERE statut = 'bloque')
-                        AS utilisateurs_bloques,    
-    
-                    (SELECT COUNT(*) FROM evenement)                               
+                        AS utilisateurs_bloques,
+
+                    (SELECT COUNT(*) FROM evenement)
                         AS evenements,
-    
-                    (SELECT COUNT(*) FROM post_forum)                              
+
+                    (SELECT COUNT(*) FROM post_forum)
                         AS publications,
-    
-                    (SELECT COUNT(*) FROM hopital)                                 
+
+                    (SELECT COUNT(*) FROM hopital)
                         AS hopitaux,
-    
+
                     (SELECT COUNT(*) FROM specialite)
                         AS specialites,
 
                     (SELECT COUNT(*) FROM Entreprise)
-                        AS entreprises";
+                        AS entreprises,
+                    (SELECT COUNT(*) FROM Etablissement)
+                        AS etablissements";
 
         $stmt = $this->connexionBdd->query($sql);
         $ligne = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -81,7 +83,7 @@ class AdminDashboardRepository
         $statistiques = [];
         foreach (['utilisateurs', 'etudiants', 'medecins', 'partenaires', 'gestionnaires',
                      'a_valider', 'evenements', 'publications', 'hopitaux', 'specialites',
-                     'entreprises'] as $cle) {
+                     'entreprises', 'etablissements'] as $cle) {
             $statistiques[$cle] = (int) ($ligne[$cle] ?? 0);
         }
 

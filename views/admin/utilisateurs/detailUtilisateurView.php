@@ -82,4 +82,18 @@
 
     </div>
 
+    <?php if ($utilisateur->getRole() === 'partenaire'): ?>
+        <section class="card">
+            <h2>Entreprise</h2>
+            <?php if ($entreprisePartenaire === null): ?>
+                <p>Entreprise non renseignée.</p>
+            <?php else: ?>
+                <p><?= htmlspecialchars($entreprisePartenaire->getNom(), ENT_QUOTES, 'UTF-8') ?></p>
+                <a class="btn btn-secondary" href="../entreprise.php?id=<?= (int) $entreprisePartenaire->getIdEntreprise() ?>">
+                    Voir l’entreprise
+                </a>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+
 <?php endif; ?>
