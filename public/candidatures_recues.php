@@ -113,6 +113,9 @@ $candidatures = $candidatureRepo->getCandidaturesParOffre(
                     <div class="candidate-meta space-before-xs">
                         <span>📧 <?= htmlspecialchars($candidature['email']) ?></span>
                         <span>📅 Postulé le : <?= htmlspecialchars($candidature['date_candidature']) ?></span>
+                        <?php if ($candidature['avec_cv']): ?>
+                            <a href="cv.php?candidature=<?= (int) $candidature['id_candidature'] ?>">Télécharger le CV</a>
+                        <?php endif; ?>
                     </div>
                 </div>
 

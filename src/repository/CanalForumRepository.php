@@ -14,7 +14,7 @@ class CanalForumRepository
 
     public function getNbCanalForum(): int
     {
-        $sql = "SELECT COUNT(*) FROM Canal_forum";
+        $sql = "SELECT COUNT(*) FROM Ghd_canaux";
         $req = $this->connexionBdd->query($sql);
 
         return (int) $req->fetchColumn();
@@ -23,7 +23,7 @@ class CanalForumRepository
     public function getCanalForum($idCanal): ?CanalForum
     {
         $sql = "SELECT id_canal, nom_canal, acces, description
-                FROM Canal_forum
+                FROM Ghd_canaux
                 WHERE id_canal = :idCanal";
 
         $req = $this->connexionBdd->prepare($sql);
@@ -47,7 +47,7 @@ class CanalForumRepository
     public function getAllCanalForum(): array
     {
         $sql = "SELECT id_canal, nom_canal, acces, description
-                FROM Canal_forum
+                FROM Ghd_canaux
                 ORDER BY id_canal";
 
         $req = $this->connexionBdd->prepare($sql);
@@ -158,7 +158,7 @@ class CanalForumRepository
             // Verrouiller le canal avant la suppression.
             $sql = "SELECT id_canal
                     FROM Canal_forum
-                    WHERE id_canal = :idCanal
+                    WHERE archive_le IS NULL AND id_canal = :idCanal
                     FOR UPDATE";
 
             $req = $this->connexionBdd->prepare($sql);
@@ -178,7 +178,7 @@ class CanalForumRepository
 
             // Supprimer uniquement le canal vide.
             $sql = "DELETE FROM Canal_forum
-                    WHERE id_canal = :idCanal";
+                    WHERE archive_le IS NULL AND id_canal = :idCanal";
 
             $req = $this->connexionBdd->prepare($sql);
             $req->bindValue(':idCanal', $idCanal, PDO::PARAM_INT);

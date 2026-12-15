@@ -14,14 +14,14 @@ class PostForumRepository
 
     public function getNbPostForum(): int
     {
-        $sql = "SELECT COUNT(*) FROM Post_forum";
+        $sql = "SELECT COUNT(*) FROM Ghd_posts";
         $req = $this->connexionBdd->query($sql);
         return $req->fetchColumn();
     }
 
     public function getPostForum($idPost)
     {
-        $sql = "SELECT * FROM Post_forum WHERE id_post = :idPost";
+        $sql = "SELECT * FROM Ghd_posts WHERE id_post = :idPost";
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':idPost', $idPost, PDO::PARAM_INT);
         $req->execute();
@@ -34,7 +34,7 @@ class PostForumRepository
 
     public function getAllPostForum(): array
     {
-        $sql = "SELECT * FROM Post_forum";
+        $sql = "SELECT * FROM Ghd_posts";
         $req = $this->connexionBdd->prepare($sql);
         $req->execute();
         $results = $req->fetchAll();
@@ -88,7 +88,7 @@ class PostForumRepository
         $this->connexionBdd->beginTransaction();
         try {
             // Le verrou parent empêche une nouvelle réponse pendant la vérification.
-            $sql = "SELECT ref_utilisateur FROM Post_forum WHERE id_post = :idPost FOR UPDATE";
+            $sql = "SELECT ref_utilisateur FROM Ghd_posts WHERE id_post = :idPost FOR UPDATE";
             $req = $this->connexionBdd->prepare($sql);
             $req->bindValue(':idPost', $idPost, PDO::PARAM_INT);
             $req->execute();
@@ -151,8 +151,8 @@ class PostForumRepository
         }
         $sql = "SELECT p.*, u.nom AS auteur_nom, u.prenom AS auteur_prenom,
                        c.nom_canal, c.acces
-                FROM Post_forum p
-                INNER JOIN Canal_forum c ON c.id_canal = p.ref_canal
+                FROM Ghd_posts p
+                INNER JOIN Ghd_canaux c ON c.id_canal = p.ref_canal
                 INNER JOIN Utilisateur u ON u.id_utilisateur = p.ref_utilisateur
                 WHERE c.acces IN (" . implode(', ', $parametres) . ")";
         if ($idCanal !== null) {

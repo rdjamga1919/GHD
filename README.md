@@ -41,3 +41,15 @@ Le projet utilise [Composer](https://getcomposer.org/) pour gérer ses dépendan
 3. Vérifier l'installation avec `php -r "require 'vendor/autoload.php'; var_dump(class_exists('PHPMailer\PHPMailer\PHPMailer'));"` : la commande doit afficher `bool(true)`.
 
 Après un `git pull` qui modifie `composer.lock`, relancer `composer install`. Pour ajouter une dépendance, utiliser `composer require nom/paquet`, puis versionner `composer.json` et `composer.lock` (jamais `vendor/`).
+## Administration des contenus
+
+Après avoir installé la base, appliquer `database/02_archives.sql` une seule fois.
+Les colonnes `Reponse_forum.ref_reponse_parent` et `Canal_forum.acces` sont présentes dans
+`ghd_hsp-4.sql`. Sur une base plus ancienne, vérifier que les migrations du forum
+correspondantes ont été appliquées. La vue `vue_evenement_places` doit aussi être présente.
+
+Les gestionnaires peuvent fermer ou rouvrir des offres et archiver ou restaurer
+les événements, sections, publications et réponses depuis le tableau de bord.
+Un événement archivé conserve ses inscriptions. Restaurer un contenu laisse
+l’état de ses parents tel quel. Les événements et publications comptés au tableau
+de bord correspondent aux contenus visibles pour un gestionnaire.

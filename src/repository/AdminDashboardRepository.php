@@ -60,10 +60,10 @@ class AdminDashboardRepository
                     WHERE statut = 'bloque')
                         AS utilisateurs_bloques,
 
-                    (SELECT COUNT(*) FROM evenement)
+                    (SELECT COUNT(*) FROM Ghd_evenements)
                         AS evenements,
 
-                    (SELECT COUNT(*) FROM post_forum)
+                    (SELECT COUNT(*) FROM Ghd_posts)
                         AS publications,
 
                     (SELECT COUNT(*) FROM hopital)

@@ -60,9 +60,10 @@ class InscriptionEvenementRepository
      */
     public function getEtat($idEvenement): ?array
     {
-        $sql = "SELECT nombre_place, passe, nb_inscrits, places_restantes
-                FROM Vue_evenement_places
-                WHERE id_evenement = :idEvenement";
+        $sql = "SELECT v.nombre_place, v.passe, v.nb_inscrits, v.places_restantes
+                FROM vue_evenement_places v
+                JOIN Ghd_evenements e ON e.id_evenement = v.id_evenement
+                WHERE v.id_evenement = :idEvenement";
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':idEvenement', $idEvenement, PDO::PARAM_INT);
         $req->execute();
@@ -143,7 +144,7 @@ class InscriptionEvenementRepository
         try {
             $sql = "SELECT nombre_place, (date_heure_evenement <= NOW()) AS passe
                     FROM Evenement
-                    WHERE id_evenement = :idEvenement
+                    WHERE id_evenement = :idEvenement AND archive_le IS NULL
                     FOR UPDATE";
             $req = $this->connexionBdd->prepare($sql);
             $req->bindValue(':idEvenement', $idEvenement, PDO::PARAM_INT);

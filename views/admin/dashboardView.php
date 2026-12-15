@@ -28,6 +28,12 @@ $cartesReseau = [
 <section class="admin-dashboard">
     <a class="btn" href="demandes.php">Demandes de structures</a>
 
+    <nav class="cluster" aria-label="Gestion des contenus">
+        <a class="btn" href="gestion_offres.php">Gérer les offres</a>
+        <a class="btn" href="gestion_evenements.php">Gérer les événements</a>
+        <a class="btn" href="gestion_forum.php">Modérer le forum</a>
+    </nav>
+
     <!-- En-tête -->
 
     <div class="split admin-dashboard-heading">
