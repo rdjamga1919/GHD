@@ -1,0 +1,601 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Aperçu des documents GHD — palette GHD-HSP</title>
+    <style>
+        :root{--bg:#f3f8fa;--card:#fff;--tx:#183541;--mut:#71858c;--bd:#dce8e9;--ac:#167b83;--soft:#e7f4f2;--navy:#123548;--mint:#e8f5f2}
+        @media(prefers-color-scheme:dark){:root{--bg:#111d25;--card:#1b2b34;--tx:#e7f1f2;--mut:#a7bdc0;--bd:#344a52;--ac:#55b9b5;--soft:#263e43;--navy:#0d2635;--mint:#203c40}}
+        body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,sans-serif}
+        header{padding:20px 16px 0;max-width:980px;margin:auto}
+        h1.t{font-size:20px;margin:0 0 12px}
+        .tabs{display:flex;gap:6px;flex-wrap:wrap}
+        .tab{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font:inherit}
+        .tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+        main{max-width:980px;margin:auto;padding:0 16px 48px}
+        .panel{display:none;background:var(--card);border:1px solid var(--bd);border-radius:0 10px 10px 10px;padding:8px 28px 28px}
+        .panel.on{display:block}
+        .path{font:12px ui-monospace,monospace;color:var(--mut);margin-top:14px}
+        h1{font-size:26px;border-bottom:2px solid var(--ac);padding-bottom:6px}
+        h2{font-size:20px;margin-top:32px;color:var(--ac)}h3{font-size:16px;margin-top:22px}
+        blockquote{margin:12px 0;padding:8px 14px;background:var(--mint);border-left:4px solid var(--ac);border-radius:4px}
+        blockquote p{margin:0}
+        .tw,table{border-collapse:collapse}
+        table{display:block;overflow-x:auto;width:100%;font-size:14px;margin:12px 0}
+        th,td{border:1px solid var(--bd);padding:6px 10px;text-align:left;vertical-align:top}
+        th{background:var(--mint)}
+        code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+        .shot{border:2px dashed var(--bd);border-radius:10px;padding:26px 12px;text-align:center;color:var(--mut);margin:10px 0 14px;display:flex;flex-direction:column;gap:4px}
+        .shot strong{color:var(--tx)}
+        .st{background:#e2f0ef;color:#24545a;padding:2px 8px;border-radius:99px;font-size:12px;white-space:nowrap}
+        @media(prefers-color-scheme:dark){.st{background:#29434a;color:#d4e7e7}}
+        hr{border:0;border-top:1px solid var(--bd);margin:28px 0}
+        @media(max-width:600px){.panel{padding:4px 14px 20px}}
+
+        /* Aperçus visuels reconstitués : illustrations, pas des captures réelles */
+        .shot{border:1px solid var(--bd);padding:14px;text-align:left;background:var(--bg);color:var(--tx);display:block}
+        .shot .shot-label{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;font-size:12px;color:var(--mut)}
+        .shot .mock{background:var(--card);border:1px solid var(--bd);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px #0000000a}
+        .shot .mockbar{background:var(--navy);color:white;padding:9px 12px;font-size:12px;font-weight:700;display:flex;justify-content:space-between}
+        .shot .mockbody{padding:14px}
+        .shot .mocktitle{font-size:17px;font-weight:700;margin:0 0 4px;color:var(--tx)}
+        .shot .muted{font-size:11px;color:var(--mut)}
+        .shot .mockgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+        .shot .tile{border:1px solid var(--bd);border-radius:6px;padding:9px;font-size:12px;background:var(--card)}
+        .shot .tile b{display:block;font-size:13px;margin-bottom:3px}
+        .shot .mockbtn{display:inline-block;background:var(--ac);color:white;border-radius:5px;padding:6px 10px;font-size:11px;margin:8px 5px 0 0}
+        .shot .mockline{height:7px;background:var(--soft);border-radius:8px;margin:8px 0;width:85%}
+        .shot .mockline.short{width:48%}
+        .shot .mockfield{border:1px solid var(--bd);border-radius:5px;padding:7px;margin-top:7px;font-size:11px;color:var(--mut)}
+        .shot .mocktable{width:100%;font-size:11px;border-collapse:collapse;margin-top:10px}
+        .shot .mocktable td,.shot .mocktable th{padding:6px;border:1px solid var(--bd)}
+        .shot .mocktable th{background:var(--mint)}
+        .shot .disclaimer{font-size:10px;color:var(--mut);margin-top:9px}
+        @media(max-width:600px){.shot .mockgrid{grid-template-columns:1fr}}
+    </style></head><body>
+<header><h1 class="t">Aperçu des documents GHD (rendu GitHub approximatif)</h1><div class="tabs"><button class="tab on" data-i="0">Guide utilisateur</button><button class="tab" data-i="1">Expérience utilisateur</button><button class="tab" data-i="2">Recette fonctionnelle</button></div></header>
+<main><article class="panel on" id="p0"><div class="path">docs/utilisateur/guide-utilisateur.md</div><h1 id="guide-utilisateur-ghd">Guide utilisateur GHD</h1>
+    <p>Ce guide explique, pas à pas, comment utiliser l'application <strong>GHD</strong> (réseau hospitalo-universitaire). Il ne demande aucune connaissance technique.</p>
+    <blockquote>
+        <p>Les captures ont été réalisées sur la version intégrée (branche <code>test</code>) avec des comptes fictifs.</p>
+    </blockquote>
+    <h2 id="sommaire">Sommaire</h2>
+    <ol>
+        <li><a href="#1-les-rôles">Les rôles</a></li>
+        <li><a href="#2-visiteur">Visiteur</a></li>
+        <li><a href="#3-étudiant">Étudiant</a></li>
+        <li><a href="#4-médecin">Médecin</a></li>
+        <li><a href="#5-partenaire">Partenaire</a></li>
+        <li><a href="#6-gestionnaire">Gestionnaire</a></li>
+    </ol>
+    <h2 id="1-les-roles">1. Les rôles</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>Rôle</th>
+            <th>À quoi sert-il ?</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>Visiteur</td>
+            <td>Personne non connectée : peut voir l'accueil, créer un compte et se connecter.</td>
+        </tr>
+        <tr>
+            <td>Étudiant</td>
+            <td>Consulte l'annuaire, les offres et les événements, candidate, participe au forum.</td>
+        </tr>
+        <tr>
+            <td>Médecin</td>
+            <td>Gère son profil, consulte l'annuaire, organise des événements, participe au forum.</td>
+        </tr>
+        <tr>
+            <td>Partenaire</td>
+            <td>Représente une entreprise : publie des offres, traite les candidatures, crée des événements.</td>
+        </tr>
+        <tr>
+            <td>Gestionnaire</td>
+            <td>Administre l'application : valide les comptes, gère les utilisateurs, les entreprises et les établissements.</td>
+        </tr>
+        </tbody>
+    </table>
+    <p>Le menu en haut de page change selon le rôle : on n'y voit que les pages auxquelles on a droit.</p>
+    <hr />
+    <h2 id="2-visiteur">2. Visiteur</h2>
+    <h3 id="21-acceder-a-laccueil">2.1 Accéder à l'accueil</h3>
+    <p><strong>Objectif :</strong> découvrir l'application.
+        <strong>Étapes :</strong> ouvrir l'adresse de l'application ; la page d'accueil s'affiche.
+    <div class="shot"><div class="shot-label"><strong>Page d&#x27;accueil</strong><code>01-accueil.png</code></div><div class="mock"><div class="mockbar"><span>GHD</span><span>Menu　⌄</span></div><div class="mockbody"><div class="mocktitle">Bienvenue sur GHD</div><div class="muted">Réseau hospitalo-universitaire</div><div class="mockline"></div><div class="mockline short"></div><span class="mockbtn">Connexion</span><span class="mockbtn">Inscription</span><div class="mockgrid"><div class="tile"><b>Annuaire</b>Retrouvez les professionnels</div><div class="tile"><b>Événements</b>Découvrez les rencontres</div></div></div></div><div class="disclaimer">Maquette illustrative reconstituée à partir de la documentation — ne constitue pas une capture réelle de l’application.</div></div>
+    <strong>Résultat attendu :</strong> l'accueil s'affiche, le menu propose « Connexion » et « Inscription ».</p>
+    <h3 id="22-creer-un-compte">2.2 Créer un compte</h3>
+    <p><strong>Objectif :</strong> demander l'accès à l'application.
+        <strong>Étapes :</strong>
+        1. Cliquer sur « Inscription » dans le menu.
+        2. Choisir son profil et remplir le formulaire (les champs obligatoires doivent être complétés).
+        3. Valider.</p>
+    <p><div class="shot"><div class="shot-label"><strong>Formulaire d&#x27;inscription</strong><code>02-inscription.png</code></div><div class="mock"><div class="mockbar"><span>GHD</span><span>Menu　⌄</span></div><div class="mockbody"><div class="mocktitle">Créer un compte</div><div class="mockfield">Adresse e-mail</div><div class="mockfield">Mot de passe</div><div class="mockfield">Type de profil : Étudiant ▾</div><span class="mockbtn">Valider</span></div></div><div class="disclaimer">Maquette illustrative reconstituée à partir de la documentation — ne constitue pas une capture réelle de l’application.</div></div>
+    <strong>Résultat attendu :</strong> le compte est créé et doit être <strong>validé par un gestionnaire</strong> avant de pouvoir se connecter.</p>
+    <h3 id="23-se-connecter">2.3 Se connecter</h3>
+    <p><strong>Étapes :</strong> « Connexion » → saisir l'e-mail et le mot de passe → valider.
+    <div class="shot"><div class="shot-label"><strong>Connexion</strong><code>03-connexion.png</code></div><div class="mock"><div class="mockbar"><span>GHD</span><span>Menu　⌄</span></div><div class="mockbody"><div class="mocktitle">Se connecter</div><div class="mockfield">Adresse e-mail</div><div class="mockfield">Mot de passe</div><div class="muted" style="text-align:right;margin-top:6px">Mot de passe oublié ?</div><span class="mockbtn">Valider</span></div></div><div class="disclaimer">Maquette illustrative reconstituée à partir de la documentation — ne constitue pas une capture réelle de l’application.</div></div>
+    <strong>Résultat attendu :</strong> la page de profil s'ouvre. En cas d'erreur, le message « Email ou mot de passe incorrect. » s'affiche.</p>
+    <h3 id="24-reinitialiser-son-mot-de-passe">2.4 Réinitialiser son mot de passe</h3>
+    <p><strong>Étapes :</strong> sur la page de connexion, cliquer sur le lien « Mot de passe oublié », saisir son e-mail, puis suivre le lien reçu.
+        <strong>Résultat attendu :</strong> un nouveau mot de passe peut être défini.</p>
+    <h3 id="25-contacter-lassistance">2.5 Contacter l'assistance</h3>
+    <p>La page « Contact » est réservée aux utilisateurs connectés. <em>(à confirmer lors des tests, voir le dossier de recette.)</em></p>
+    <hr />
+    <h2 id="3-etudiant">3. Étudiant</h2>
+    <h3 id="31-consulter-et-modifier-son-profil">3.1 Consulter et modifier son profil</h3>
+    <p><strong>Étapes :</strong> menu « Mon profil » → bouton « Modifier mon profil » → modifier les champs → enregistrer.
+    <div class="shot"><div class="shot-label"><strong>Profil étudiant</strong><code>04-profil-etudiant.png</code></div><div class="mock"><div class="mockbar"><span>GHD</span><span>Menu　⌄</span></div><div class="mockbody"><div class="mocktitle">Profil étudiant</div><div class="muted">Informations du profil</div><div class="mockgrid"><div class="tile"><b>Nom / identité</b>Compte utilisateur</div><div class="tile"><b>Établissement</b>Établissement associé</div><div class="tile"><b>Coordonnées</b>Adresse e-mail</div><div class="tile"><b>Informations</b>Présentation et détails</div></div><span class="mockbtn">Modifier mon profil</span></div></div><div class="disclaimer">Maquette illustrative reconstituée à partir de la documentation — ne constitue pas une capture réelle de l’application.</div></div>
+    <strong>Résultat attendu :</strong> un message de confirmation s'affiche et le profil reflète les changements.</p>
+    <h3 id="32-renseigner-son-etablissement">3.2 Renseigner son établissement</h3>
+    <p><strong>Étapes :</strong> dans « Modifier mon profil », choisir son établissement dans la liste « Mon établissement », puis enregistrer.
+        <strong>Résultat attendu :</strong> l'établissement apparaît sur le profil.</p>
+    <h3 id="33-demander-lajout-dun-etablissement">3.3 Demander l'ajout d'un établissement</h3>
+    <p>Si votre établissement n'est pas dans la liste, utiliser la page de demande de structure (lien proposé depuis le profil), renseigner le nom, l'adresse et le site web.
+        <strong>Résultat attendu :</strong> la demande est transmise au gestionnaire, qui l'accepte ou la refuse.</p>
+    <h3 id="34-consulter-lannuaire">3.4 Consulter l'annuaire</h3>
+    <p><strong>Étapes :</strong> menu « Annuaire » → saisir un nom ou choisir un profil → « Rechercher ». Cliquer sur un nom pour ouvrir son profil public. Les boutons « Voir les entreprises » et « Voir les établissements » ouvrent les deux autres annuaires.
+    <div class="shot"><div class="shot-label"><strong>Annuaire</strong><code>05-annuaire.png</code></div><div class="mock"><div class="mockbar"><span>GHD</span><span>Menu　⌄</span></div><div class="mockbody"><div class="mocktitle">Annuaire</div><div class="mockfield">Rechercher un nom…</div><div class="mockfield">Tous les profils ▾</div><span class="mockbtn">Rechercher</span><span class="mockbtn">Réinitialiser</span><table class="mocktable"><tr><th>Profil</th><th>Type</th></tr><tr><td>Utilisateur exemple</td><td>Étudiant</td></tr><tr><td>Utilisateur exemple</td><td>Médecin</td></tr></table></div></div><div class="disclaimer">Maquette illustrative reconstituée à partir de la documentation — ne constitue pas une capture réelle de l’application.</div></div>
+    <strong>Résultat attendu :</strong> la liste est filtrée ; « Réinitialiser » la remet à zéro.</p>
+    <h3 id="35-contacter-un-utilisateur">3.5 Contacter un utilisateur</h3>
+    <p><strong>Étapes :</strong> ouvrir le profil public d'une personne → bouton de contact → écrire le message → envoyer.
+        <strong>Résultat attendu :</strong> un message confirme l'envoi.</p>
+    <h3 id="36-consulter-une-offre-et-candidater">3.6 Consulter une offre et candidater</h3>
+    <p><strong>Étapes :</strong>
+        1. Menu « Offres » → ouvrir une offre.
+        2. Cliquer sur « Postuler » → rédiger le message de motivation → envoyer.</p>
+    <p><div class="shot"><div class="shot-label"><strong>Candidature</strong><code>06-candidature.png</code></div><div class="mock"><div class="mockbar"><span>GHD</span><span>Menu　⌄</span></div><div class="mockbody"><div class="mocktitle">Candidature</div><div class="tile"><b>Offre : Exemple de poste</b><span class="muted">Entreprise partenaire</span><div class="mockline"></div><div class="mockfield">Message de motivation…</div><span class="mockbtn">Envoyer la candidature</span></div></div></div><div class="disclaimer">Maquette illustrative reconstituée à partir de la documentation — ne constitue pas une capture réelle de l’application.</div></div>
+    <strong>Résultat attendu :</strong> la candidature apparaît dans « Mes candidatures ».</p>
+    <h3 id="37-retirer-une-candidature">3.7 Retirer une candidature</h3>
+    <p><strong>Étapes :</strong> menu « Mes candidatures » → « Retirer » sur la candidature → confirmer dans la fenêtre.
+        <strong>Résultat attendu :</strong> la candidature n'est plus active ; l'action est définitive.</p>
+    <h3 id="38-sinscrire-a-un-evenement">3.8 S'inscrire à un événement</h3>
+    <p><strong>Étapes :</strong> menu « Événements » → ouvrir un événement → bouton d'inscription.
+    <div class="shot"><div class="shot-label"><strong>Événement</strong><code>07-evenement.png</code></div><div class="mock"><div class="mockbar"><span>GHD</span><span>Menu　⌄</span></div><div class="mockbody"><div class="mocktitle">Événements</div><div class="tile"><b>Rencontre hospitalo-universitaire</b><span class="muted">Date · Lieu · Organisateur</span><div class="mockline"></div><span class="mockbtn">Voir les détails</span><span class="mockbtn">S’inscrire</span></div></div></div><div class="disclaimer">Maquette illustrative reconstituée à partir de la documentation — ne constitue pas une capture réelle de l’application.</div></div>
+    <strong>Résultat attendu :</strong> l'inscription est confirmée.</p>
+    <h3 id="39-participer-au-forum">3.9 Participer au forum</h3>
+    <p><strong>Étapes :</strong> menu « Forum » → ouvrir une section → lire, répondre ou créer une publication.
+        <strong>Résultat attendu :</strong> la publication ou la réponse apparaît dans la section.</p>
+    <hr />
+    <h2 id="4-medecin">4. Médecin</h2>
+    <h3 id="41-consulter-et-modifier-son-profil">4.1 Consulter et modifier son profil</h3>
+    <p>Menu « Mon profil » → « Modifier mon profil ». Le profil présente notamment les spécialités et les hôpitaux.
+    <div class="shot"><div class="shot-label"><strong>Profil médecin</strong><code>08-profil-medecin.png</code></div><div class="mock"><div class="mockbar"><span>GHD</span><span>Menu　⌄</span></div><div class="mockbody"><div class="mocktitle">Profil médecin</div><div class="muted">Informations du profil</div><div class="mockgrid"><div class="tile"><b>Nom / identité</b>Compte utilisateur</div><div class="tile"><b>Établissement</b>Établissement associé</div><div class="tile"><b>Coordonnées</b>Adresse e-mail</div><div class="tile"><b>Informations</b>Présentation et détails</div></div><span class="mockbtn">Modifier mon profil</span></div></div><div class="disclaimer">Maquette illustrative reconstituée à partir de la documentation — ne constitue pas une capture réelle de l’application.</div></div></p>
+    <h3 id="42-consulter-lannuaire">4.2 Consulter l'annuaire</h3>
+    <p>Même fonctionnement que pour l'étudiant (voir 3.4).</p>
+    <h3 id="43-creer-un-evenement">4.3 Créer un événement</h3>
+    <p><strong>Étapes :</strong> menu « Événements » → « Créer un événement » → remplir le formulaire → enregistrer.
+        <strong>Résultat attendu :</strong> l'événement apparaît dans la liste.</p>
+    <h3 id="44-consulter-les-participants">4.4 Consulter les participants</h3>
+    <p><strong>Étapes :</strong> ouvrir l'événement que l'on organise → « Participants ».
+        <strong>Résultat attendu :</strong> la liste des inscrits s'affiche (réservée à l'organisateur et au gestionnaire).</p>
+    <h3 id="45-participer-au-forum">4.5 Participer au forum</h3>
+    <p>Voir 3.9.</p>
+    <hr />
+    <h2 id="5-partenaire">5. Partenaire</h2>
+    <h3 id="51-modifier-son-profil">5.1 Modifier son profil</h3>
+    <p>Menu « Mon profil » → « Modifier mon profil ».</p>
+    <h3 id="52-renseigner-son-entreprise">5.2 Renseigner son entreprise</h3>
+    <p><strong>Étapes :</strong> sur le profil, bloc « Mon entreprise » ; ouvrir la liste des entreprises, ouvrir la fiche voulue et cliquer sur « C'est mon entreprise ». Si elle n'existe pas, utiliser « Ajouter une entreprise » (le site web ne doit pas déjà être enregistré).
+    <div class="shot"><div class="shot-label"><strong>Mon entreprise</strong><code>09-profil-partenaire.png</code></div><div class="mock"><div class="mockbar"><span>GHD</span><span>Menu　⌄</span></div><div class="mockbody"><div class="mocktitle">Mon entreprise</div><div class="muted">Informations du profil</div><div class="mockgrid"><div class="tile"><b>Nom / identité</b>Compte utilisateur</div><div class="tile"><b>Établissement</b>Établissement associé</div><div class="tile"><b>Coordonnées</b>Adresse e-mail</div><div class="tile"><b>Informations</b>Présentation et détails</div></div><span class="mockbtn">Modifier mon profil</span></div></div><div class="disclaimer">Maquette illustrative reconstituée à partir de la documentation — ne constitue pas une capture réelle de l’application.</div></div>
+    <strong>Résultat attendu :</strong> le profil affiche l'entreprise et le bouton « Voir mon entreprise ».</p>
+    <h3 id="53-publier-une-offre">5.3 Publier une offre</h3>
+    <p><strong>Étapes :</strong> profil → « Créer une offre » → remplir → enregistrer.
+        <strong>Résultat attendu :</strong> l'offre apparaît dans « Offres ».</p>
+    <h3 id="54-consulter-les-candidatures-recues">5.4 Consulter les candidatures reçues</h3>
+    <p>Depuis une de vos offres, ouvrir « Candidatures reçues ».
+    <div class="shot"><div class="shot-label"><strong>Candidatures reçues</strong><code>10-candidatures-recues.png</code></div><div class="mock"><div class="mockbar"><span>GHD</span><span>Menu　⌄</span></div><div class="mockbody"><div class="mocktitle">Candidatures reçues</div><div class="tile"><b>Offre : Exemple de poste</b><span class="muted">Entreprise partenaire</span><div class="mockline"></div><div class="mockfield">Message de motivation…</div><span class="mockbtn">Envoyer la candidature</span></div></div></div><div class="disclaimer">Maquette illustrative reconstituée à partir de la documentation — ne constitue pas une capture réelle de l’application.</div></div></p>
+    <h3 id="55-accepter-ou-refuser-une-candidature">5.5 Accepter ou refuser une candidature</h3>
+    <p>Dans « Candidatures reçues », choisir l'action sur la candidature concernée.
+        <strong>Résultat attendu :</strong> le statut change et l'étudiant le voit dans « Mes candidatures ».</p>
+    <h3 id="56-creer-un-evenement">5.6 Créer un événement</h3>
+    <p>Voir 4.3.</p>
+    <hr />
+    <h2 id="6-gestionnaire">6. Gestionnaire</h2>
+    <h3 id="61-acceder-au-dashboard-et-consulter-les-statistiques">6.1 Accéder au dashboard et consulter les statistiques</h3>
+    <p><strong>Étapes :</strong> menu « Administration ».
+    <div class="shot"><div class="shot-label"><strong>Dashboard</strong><code>11-dashboard.png</code></div><div class="mock"><div class="mockbar"><span>GHD</span><span>Menu　⌄</span></div><div class="mockbody"><div class="mocktitle">Dashboard</div><div class="mockgrid"><div class="tile"><b>Comptes</b>128</div><div class="tile"><b>En attente</b>6</div><div class="tile"><b>Événements</b>12</div><div class="tile"><b>Établissements</b>24</div></div><table class="mocktable"><tr><th>Utilisateur</th><th>Statut</th><th>Action</th></tr><tr><td>Compte fictif</td><td>En attente</td><td>Valider</td></tr></table></div></div><div class="disclaimer">Maquette illustrative reconstituée à partir de la documentation — ne constitue pas une capture réelle de l’application.</div></div>
+    <strong>Résultat attendu :</strong> des cartes affichent le nombre de comptes, d'inscriptions en attente, d'événements, d'hôpitaux, de spécialités, etc.</p>
+    <h3 id="62-valider-un-compte">6.2 Valider un compte</h3>
+    <p><strong>Étapes :</strong> dashboard → « Gérer les utilisateurs » → repérer un compte « En attente » → « Valider » (ou « Refuser »).
+    <div class="shot"><div class="shot-label"><strong>Gestion des utilisateurs</strong><code>12-gestion-utilisateurs.png</code></div><div class="mock"><div class="mockbar"><span>GHD</span><span>Menu　⌄</span></div><div class="mockbody"><div class="mocktitle">Gestion des utilisateurs</div><div class="mockgrid"><div class="tile"><b>Comptes</b>128</div><div class="tile"><b>En attente</b>6</div><div class="tile"><b>Événements</b>12</div><div class="tile"><b>Établissements</b>24</div></div><table class="mocktable"><tr><th>Utilisateur</th><th>Statut</th><th>Action</th></tr><tr><td>Compte fictif</td><td>En attente</td><td>Valider</td></tr></table></div></div><div class="disclaimer">Maquette illustrative reconstituée à partir de la documentation — ne constitue pas une capture réelle de l’application.</div></div>
+    <strong>Résultat attendu :</strong> le compte devient « Actif » et son titulaire peut se connecter.</p>
+    <h3 id="63-gerer-les-utilisateurs">6.3 Gérer les utilisateurs</h3>
+    <p>Depuis la même page : consulter une fiche, <strong>bloquer</strong> ou <strong>débloquer</strong> un compte.</p>
+    <h3 id="64-gerer-les-entreprises-et-les-etablissements">6.4 Gérer les entreprises et les établissements</h3>
+    <p>Les pages « Entreprises » et « Établissements » (accessibles depuis l'annuaire) permettent de consulter, rechercher et ajouter. Selon la version déployée, l'ajout est aussi proposé dans le dashboard (section « Référentiels »).</p>
+    <h3 id="65-traiter-une-demande-de-structure">6.5 Traiter une demande de structure</h3>
+    <p>Page « Demandes de structures » de l'administration : accepter ou refuser les demandes envoyées par les étudiants.</p></article><article class="panel" id="p1"><div class="path">docs/utilisateur/experience-utilisateur.md</div><h1 id="experience-utilisateur-uxui">Expérience utilisateur (UX/UI)</h1>
+    <p>Ce document présente les choix d'ergonomie de l'application GHD. Chaque point est classé :</p>
+    <ul>
+        <li><strong>Relevé</strong> : constaté dans le code de la branche <code>test</code> ;</li>
+        <li><strong>À confirmer à l'écran</strong> : à valider visuellement avant de l'affirmer.</li>
+    </ul>
+    <p>Aucune affirmation d'accessibilité ou de responsive complet n'est faite tant que ce n'est pas vérifié.</p>
+    <h2 id="1-choix-dergonomie">1. Choix d'ergonomie</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>Sujet</th>
+            <th>Observation</th>
+            <th>Statut</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>Organisation de la navigation</td>
+            <td>Un menu unique (« Menu ») liste Accueil, Annuaire, Offres, Événements, Forum, Mon profil, Déconnexion.</td>
+            <td>Relevé</td>
+        </tr>
+        <tr>
+            <td>Menu adapté au rôle</td>
+            <td>« Mes candidatures » n'apparaît que pour l'étudiant, « Administration » que pour le gestionnaire, « Connexion/Inscription » que pour le visiteur.</td>
+            <td>Relevé</td>
+        </tr>
+        <tr>
+            <td>Header et footer</td>
+            <td>Toutes les pages incluent le même header et footer (<code>views/layouts</code>).</td>
+            <td>Relevé</td>
+        </tr>
+        <tr>
+            <td>Boutons et cartes</td>
+            <td>Les pages utilisent les classes communes <code>btn</code>, <code>btn-secondary</code>, <code>card</code>.</td>
+            <td>Relevé ; rendu à confirmer à l'écran</td>
+        </tr>
+        <tr>
+            <td>Champs obligatoires</td>
+            <td>Les formulaires utilisent l'attribut <code>required</code> (entreprise, établissement…). Le marquage visuel (astérisque) est à vérifier.</td>
+            <td>Relevé / à confirmer</td>
+        </tr>
+        <tr>
+            <td>Messages de confirmation</td>
+            <td>Messages de succès après création d'entreprise, établissement, candidature…</td>
+            <td>Relevé</td>
+        </tr>
+        <tr>
+            <td>Messages d'erreur</td>
+            <td>Message de connexion volontairement générique : « Email ou mot de passe incorrect. » Erreurs de formulaires affichées en liste.</td>
+            <td>Relevé</td>
+        </tr>
+        <tr>
+            <td>Confirmation avant action définitive</td>
+            <td>Le retrait d'une candidature demande une confirmation.</td>
+            <td>Relevé</td>
+        </tr>
+        <tr>
+            <td>Fil d'Ariane et retour</td>
+            <td>Un composant de fil d'Ariane existe ; certaines pages ont un lien « Retour ».</td>
+            <td>Relevé ; couverture à confirmer</td>
+        </tr>
+        <tr>
+            <td>Recherche dans l'annuaire</td>
+            <td>Recherche par nom/prénom et filtre par rôle, bouton « Réinitialiser », compteur de résultats.</td>
+            <td>Relevé</td>
+        </tr>
+        <tr>
+            <td>Écrans mobiles</td>
+            <td>La balise <code>viewport</code> est présente. Le comportement réel sur mobile n'est pas vérifié.</td>
+            <td>À confirmer à l'écran</td>
+        </tr>
+        <tr>
+            <td>Lisibilité et contraste</td>
+            <td>Non mesuré.</td>
+            <td>À confirmer à l'écran</td>
+        </tr>
+        </tbody>
+    </table>
+    <h2 id="2-points-positifs">2. Points positifs</h2>
+    <ol>
+        <li><strong>Navigation adaptée au rôle</strong> : chacun ne voit que ce qui le concerne.</li>
+        <li><strong>Retours clairs après les actions sensibles</strong> : confirmation avant retrait d'une candidature, messages de succès/erreur après un envoi.</li>
+        <li><strong>Annuaire simple à utiliser</strong> : recherche, filtre, remise à zéro et nombre de résultats visibles.</li>
+    </ol>
+    <h2 id="3-axes-damelioration">3. Axes d'amélioration</h2>
+    <ol>
+        <li><strong>Pages hétérogènes</strong> : la page « Établissements » utilise un tableau avec bordure en attribut HTML et des messages simples, alors que « Entreprises » utilise des cartes et des alertes. Uniformiser le style.</li>
+        <li><strong>Menu replié</strong> : toute la navigation est dans un bloc « Menu » à déplier, y compris sur grand écran, ce qui ajoute un clic.</li>
+        <li><strong>Lien « Mes offres » invisible</strong> : la route est volontairement désactivée dans <code>config/routes.php</code> ; le partenaire doit passer par le profil.</li>
+        <li><strong>Page Contact réservée aux connectés</strong> : un visiteur ne peut pas contacter l'assistance.</li>
+    </ol>
+    <blockquote>
+        <p>Avant livraison : confirmer chaque point « À confirmer à l'écran » et ajouter une capture si possible.</p>
+    </blockquote></article><article class="panel" id="p2"><div class="path">docs/recette/tests-fonctionnels.md</div><h1 id="recette-fonctionnelle">Recette fonctionnelle</h1>
+    <p><strong>Version testée :</strong> branche <code>test</code> intégrée (commit à indiquer : <code>________</code>)
+        <strong>Environnement :</strong> MAMP local, comptes fictifs
+        <strong>Statuts autorisés :</strong> Conforme · Non conforme · Partiel · Non testé</p>
+    <blockquote>
+        <p><strong>Règle :</strong> un test reste « Non testé » tant qu'il n'a pas été exécuté. Compléter « Résultat obtenu » et « Statut » uniquement après exécution.</p>
+    </blockquote>
+    <h2 id="comptes-fictifs-utilises">Comptes fictifs utilisés</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>Rôle</th>
+            <th>Identifiant fictif</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>Étudiant</td>
+            <td><code>______</code></td>
+        </tr>
+        <tr>
+            <td>Médecin</td>
+            <td><code>______</code></td>
+        </tr>
+        <tr>
+            <td>Partenaire</td>
+            <td><code>______</code></td>
+        </tr>
+        <tr>
+            <td>Gestionnaire</td>
+            <td><code>______</code></td>
+        </tr>
+        </tbody>
+    </table>
+    <h2 id="1-scenarios-fonctionnels">1. Scénarios fonctionnels</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Rôle</th>
+            <th>Prérequis</th>
+            <th>Action</th>
+            <th>Résultat attendu</th>
+            <th>Résultat obtenu</th>
+            <th>Statut</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>T01</td>
+            <td>Visiteur</td>
+            <td>Compte étudiant actif</td>
+            <td>Se connecter avec e-mail et mot de passe valides</td>
+            <td>Connexion réussie, profil affiché</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>T02</td>
+            <td>Visiteur</td>
+            <td>Compte existant</td>
+            <td>Se connecter avec un mauvais mot de passe</td>
+            <td>Message « Email ou mot de passe incorrect. », pas de connexion</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>T03</td>
+            <td>Visiteur</td>
+            <td>Aucun</td>
+            <td>Créer un compte avec des données fictives</td>
+            <td>Compte créé, en attente de validation</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>T04</td>
+            <td>Gestionnaire</td>
+            <td>Compte T03 en attente</td>
+            <td>Valider le compte depuis la gestion des utilisateurs</td>
+            <td>Statut « Actif », connexion possible</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>T05</td>
+            <td>Étudiant</td>
+            <td>Connecté</td>
+            <td>Modifier son profil (ex. établissement)</td>
+            <td>Message de confirmation, profil mis à jour</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>T06</td>
+            <td>Étudiant</td>
+            <td>Connecté</td>
+            <td>Rechercher un nom dans l'annuaire, puis filtrer par rôle</td>
+            <td>Liste filtrée, compteur cohérent</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>T07</td>
+            <td>Étudiant</td>
+            <td>Une offre existe</td>
+            <td>Candidater à l'offre</td>
+            <td>Candidature visible dans « Mes candidatures »</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>T08</td>
+            <td>Étudiant</td>
+            <td>Candidature T07</td>
+            <td>Retirer la candidature</td>
+            <td>Confirmation demandée, candidature retirée</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>T09</td>
+            <td>Étudiant</td>
+            <td>Un événement existe</td>
+            <td>S'inscrire à l'événement</td>
+            <td>Inscription confirmée</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>T10</td>
+            <td>Partenaire</td>
+            <td>Connecté, candidature reçue</td>
+            <td>Accepter ou refuser la candidature</td>
+            <td>Statut modifié, visible côté étudiant</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>T11</td>
+            <td>Médecin</td>
+            <td>Connecté</td>
+            <td>Créer un événement puis ouvrir ses participants</td>
+            <td>Événement listé, participants consultables</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>T12</td>
+            <td>Étudiant</td>
+            <td>Connecté</td>
+            <td>Annuaire : boutons « Voir les entreprises » et « Voir les établissements »</td>
+            <td>Chaque liste s'ouvre, un résultat ouvre sa fiche</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        </tbody>
+    </table>
+    <h2 id="2-tests-transversaux">2. Tests transversaux</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Rôle</th>
+            <th>Prérequis</th>
+            <th>Action</th>
+            <th>Résultat attendu</th>
+            <th>Résultat obtenu</th>
+            <th>Statut</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>X01</td>
+            <td>Étudiant</td>
+            <td>Connecté</td>
+            <td>Ouvrir directement <code>/GHD/public/admin/dashboard.php</code></td>
+            <td>Accès refusé</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>X02</td>
+            <td>Visiteur</td>
+            <td>Non connecté</td>
+            <td>Ouvrir directement <code>/GHD/public/profil.php</code></td>
+            <td>Redirection vers la connexion</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>X03</td>
+            <td>Étudiant</td>
+            <td>Connecté</td>
+            <td>Envoyer un formulaire invalide (champ vide, e-mail ou URL incorrects)</td>
+            <td>Message d'erreur, aucune création</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>X04</td>
+            <td>Étudiant</td>
+            <td>Connecté</td>
+            <td>Envoyer un formulaire avec un jeton CSRF modifié (outils de développement)</td>
+            <td>Requête refusée, aucune action effectuée</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>X05</td>
+            <td>Étudiant</td>
+            <td>Candidature d'un autre étudiant</td>
+            <td>Tenter de retirer cette candidature (changer l'identifiant dans la requête)</td>
+            <td>Action refusée</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>X06</td>
+            <td>Partenaire</td>
+            <td>Offre d'une autre entreprise</td>
+            <td>Tenter de traiter une candidature qui ne concerne pas son entreprise</td>
+            <td>Action refusée</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>X07</td>
+            <td>Médecin</td>
+            <td>Événement d'un autre organisateur</td>
+            <td>Ouvrir la liste de ses participants</td>
+            <td>Accès refusé</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        <tr>
+            <td>X08</td>
+            <td>Visiteur</td>
+            <td>Aucun</td>
+            <td>Ouvrir la page Contact sans être connecté</td>
+            <td>À constater (la page semble réservée aux connectés)</td>
+            <td></td>
+            <td><span class="st">Non testé</span></td>
+        </tr>
+        </tbody>
+    </table>
+    <h2 id="3-anomalies-constatees">3. Anomalies constatées</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>ID anomalie</th>
+            <th>Test</th>
+            <th>Description</th>
+            <th>Gravité</th>
+            <th>Transmise à Rosie</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
+        </tbody>
+    </table>
+    <h2 id="4-synthese">4. Synthèse</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>Statut</th>
+            <th>Nombre</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>Conforme</td>
+            <td>0</td>
+        </tr>
+        <tr>
+            <td>Non conforme</td>
+            <td>0</td>
+        </tr>
+        <tr>
+            <td>Partiel</td>
+            <td>0</td>
+        </tr>
+        <tr>
+            <td><span class="st">Non testé</span></td>
+            <td>20</td>
+        </tr>
+        </tbody>
+    </table>
+    <p><em>Mettre à jour la synthèse après les tests.</em></p></article></main>
+<script>
+    document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+        document.querySelectorAll('.tab,.panel').forEach(e=>e.classList.remove('on'));
+        b.classList.add('on');document.getElementById('p'+b.dataset.i).classList.add('on');window.scrollTo(0,0);});
+</script></body></html>
