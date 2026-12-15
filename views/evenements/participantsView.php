@@ -6,15 +6,18 @@ if (!function_exists('echapper')) {
         return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
     }
 }
-$idEvenementVue = (int) $evenement['id_evenement'];
-$capacite = (int) $evenement['nombre_place'];
+$idEvenementVue = $idEvenement;
+$capacite = (int) ($evenement['nombre_place'] ?? 0);
+
 ?>
 
 <section class="page-evenement">
     <p><a class="lien-retour" href="evenement.php?id=<?= $idEvenementVue ?>">← Retour à l'événement</a></p>
 
     <h1 class="page-title">Participants</h1>
-    <p class="meta"><?= echapper($evenement['titre']) ?></p>
+    <?php if ($evenement !== null): ?>
+        <p class="meta"><?= echapper($evenement['titre']) ?></p>
+    <?php endif; ?>
 
     <?php if ($erreur !== null): ?>
         <p class="alert alert-error"><?= echapper($erreur) ?></p>

@@ -15,11 +15,9 @@ class InscriptionEvenementRepository
 
     public function getEtat($idEvenement): ?array
     {
-        $sql = "SELECT e.nombre_place,
-                       (e.date_heure_evenement <= NOW()) AS passe,
-                       (SELECT COUNT(*) FROM S_inscrire s WHERE s.ref_evenement = e.id_evenement) AS nb_inscrits
-                FROM Evenement e
-                WHERE e.id_evenement = :idEvenement";
+        $sql = "SELECT nombre_place, passe, nb_inscrits, places_restantes
+                FROM Vue_evenement_places
+                WHERE id_evenement = :idEvenement";
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':idEvenement', $idEvenement, PDO::PARAM_INT);
         $req->execute();
@@ -32,7 +30,7 @@ class InscriptionEvenementRepository
         return [
             'nombre_place' => $nombrePlace,
             'nb_inscrits' => $nbInscrits,
-            'places_restantes' => max(0, $nombrePlace - $nbInscrits),
+            'places_restantes' => (int) $result['places_restantes'],
             'passe' => (bool) $result['passe'],
         ];
     }
