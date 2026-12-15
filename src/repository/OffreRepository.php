@@ -93,9 +93,8 @@ class OffreRepository{
         $sql = "SELECT o.id_offre, o.titre, o.description, o.type_d_offre, o.etat,
                        o.salaire, o.date_publication,
                        e.id_entreprise, e.nom_entreprise
-                FROM offre o
-                LEFT JOIN partenaire p ON p.ref_utilisateur = o.ref_utilisateur
-                LEFT JOIN entreprise e ON e.id_entreprise = p.ref_entreprise
+                FROM Offre o
+                LEFT JOIN Entreprise e ON e.id_entreprise = o.ref_entreprise
                 ORDER BY (o.etat = 'ouverte') DESC, o.date_publication DESC";
         $req = $this->connexionBdd->prepare($sql);
         $req->execute();
@@ -110,9 +109,8 @@ class OffreRepository{
         $sql = "SELECT o.id_offre, o.titre, o.description, o.missions, o.type_d_offre,
                        o.etat, o.salaire, o.date_publication, o.ref_utilisateur,
                        e.id_entreprise, e.nom_entreprise, e.adresse, e.site_web
-                FROM offre o
-                LEFT JOIN partenaire p ON p.ref_utilisateur = o.ref_utilisateur
-                LEFT JOIN entreprise e ON e.id_entreprise = p.ref_entreprise
+                FROM Offre o
+                LEFT JOIN Entreprise e ON e.id_entreprise = o.ref_entreprise
                 WHERE o.id_offre = :id";
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':id', $idOffre, PDO::PARAM_INT);
@@ -133,7 +131,9 @@ class OffreRepository{
     {
         $req = $this->connexionBdd->prepare(
             'SELECT id_offre, titre, description, missions, salaire, type_d_offre, etat
-             FROM offre WHERE id_offre = :id AND ref_utilisateur = :u'
+             FROM Offre o WHERE id_offre = :id AND ref_utilisateur = :u
+             AND EXISTS (SELECT 1 FROM Partenaire p WHERE p.ref_utilisateur = o.ref_utilisateur
+                         AND p.ref_entreprise = o.ref_entreprise)'
         );
         $req->execute(['id' => $idOffre, 'u' => $idUtilisateur]);
         $row = $req->fetch(PDO::FETCH_ASSOC);
@@ -143,8 +143,7 @@ class OffreRepository{
     public function getOffrePourCandidatures(int $idOffre, int $idUtilisateur): ?array
     {
         $sql = "SELECT o.id_offre, o.titre FROM Offre o
-                JOIN Partenaire auteur ON auteur.ref_utilisateur = o.ref_utilisateur
-                JOIN Partenaire gestionnaire ON gestionnaire.ref_entreprise = auteur.ref_entreprise
+                JOIN Partenaire gestionnaire ON gestionnaire.ref_entreprise = o.ref_entreprise
                 WHERE o.id_offre = :id_offre AND gestionnaire.ref_utilisateur = :id_utilisateur";
         $req = $this->connexionBdd->prepare($sql);
         $req->execute(['id_offre' => $idOffre, 'id_utilisateur' => $idUtilisateur]);
@@ -170,7 +169,7 @@ class OffreRepository{
                 :titre, :description, :missions, :salaire, :type,
                 'ouverte', p.ref_utilisateur, p.ref_entreprise
             FROM Partenaire p
-            WHERE p.ref_utilisateur = :utilisateur";
+            WHERE p.ref_utilisateur = :utilisateur AND p.ref_entreprise IS NOT NULL";
 
         $req = $this->connexionBdd->prepare($sql);
 
@@ -196,9 +195,11 @@ class OffreRepository{
     public function update(int $idOffre, array $d, int $idUtilisateur): bool
     {
         $req = $this->connexionBdd->prepare(
-            "UPDATE offre SET titre = :titre, description = :description, missions = :missions,
+            "UPDATE Offre SET titre = :titre, description = :description, missions = :missions,
                     salaire = :salaire, type_d_offre = :type
-             WHERE id_offre = :id AND ref_utilisateur = :u AND etat = 'ouverte'"
+             WHERE id_offre = :id AND ref_utilisateur = :u AND etat = 'ouverte'
+               AND EXISTS (SELECT 1 FROM Partenaire p WHERE p.ref_utilisateur = Offre.ref_utilisateur
+                           AND p.ref_entreprise = Offre.ref_entreprise)"
         );
         $req->execute([
             'titre' => $d['titre'], 'description' => $d['description'], 'missions' => $d['missions'],
@@ -217,8 +218,10 @@ class OffreRepository{
     public function fermerOffre(int $idOffre, int $idUtilisateur): bool
     {
         $req = $this->connexionBdd->prepare(
-            "UPDATE offre SET etat = 'fermee'
-             WHERE id_offre = :id AND ref_utilisateur = :u AND etat = 'ouverte'"
+            "UPDATE Offre SET etat = 'fermee'
+             WHERE id_offre = :id AND ref_utilisateur = :u AND etat = 'ouverte'
+               AND EXISTS (SELECT 1 FROM Partenaire p WHERE p.ref_utilisateur = Offre.ref_utilisateur
+                           AND p.ref_entreprise = Offre.ref_entreprise)"
         );
         $req->execute(['id' => $idOffre, 'u' => $idUtilisateur]);
         return $req->rowCount() === 1;

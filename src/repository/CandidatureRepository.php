@@ -61,12 +61,10 @@ class CandidatureRepository
             $sql = "INSERT INTO Candidature
                         (motivation, date_candidature, statut, ref_utilisateur, ref_offre, cv_pdf, cv_ref_entreprise)
                     SELECT :motivation, :date_candidature, :statut, :ref_utilisateur, :ref_offre,
-                           cv.pdf, auteur.ref_entreprise
+                           cv.pdf, o.ref_entreprise
                     FROM Cv_profil cv
                     JOIN Offre o ON o.id_offre = :offre_cv AND o.etat = 'ouverte'
-                    JOIN Partenaire auteur ON auteur.ref_utilisateur = o.ref_utilisateur
-                    WHERE cv.ref_utilisateur = :proprietaire_cv
-                      AND (o.ref_entreprise IS NULL OR o.ref_entreprise = auteur.ref_entreprise)";
+                    WHERE cv.ref_utilisateur = :proprietaire_cv AND o.ref_entreprise IS NOT NULL";
         }
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':motivation', $candidature->getMotivation());
@@ -121,8 +119,7 @@ class CandidatureRepository
             FROM Candidature c
             JOIN Offre o ON o.id_offre = c.ref_offre
             JOIN Utilisateur u ON u.id_utilisateur = c.ref_utilisateur
-            JOIN Partenaire auteur ON auteur.ref_utilisateur = o.ref_utilisateur
-            JOIN Partenaire gestionnaire ON gestionnaire.ref_entreprise = auteur.ref_entreprise
+            JOIN Partenaire gestionnaire ON gestionnaire.ref_entreprise = o.ref_entreprise
             WHERE c.ref_offre = :id_offre
               AND gestionnaire.ref_utilisateur = :id_utilisateur
             ORDER BY c.date_candidature DESC";
@@ -154,8 +151,7 @@ class CandidatureRepository
                   AND statut = 'en_attente'
                   AND EXISTS (
                       SELECT 1 FROM Offre o
-                      JOIN Partenaire auteur ON auteur.ref_utilisateur = o.ref_utilisateur
-                      JOIN Partenaire gestionnaire ON gestionnaire.ref_entreprise = auteur.ref_entreprise
+                      JOIN Partenaire gestionnaire ON gestionnaire.ref_entreprise = o.ref_entreprise
                       WHERE o.id_offre = Candidature.ref_offre
                         AND gestionnaire.ref_utilisateur = :id_utilisateur
                   )";
@@ -187,10 +183,7 @@ class CandidatureRepository
                 e.nom_entreprise
             FROM Candidature c
             JOIN Offre o ON o.id_offre = c.ref_offre
-            LEFT JOIN Partenaire p
-                ON p.ref_utilisateur = o.ref_utilisateur
-            LEFT JOIN Entreprise e
-                ON e.id_entreprise = p.ref_entreprise
+            LEFT JOIN Entreprise e ON e.id_entreprise = o.ref_entreprise
             WHERE c.ref_utilisateur = :idUtilisateur
             ORDER BY c.date_candidature DESC,
                      c.id_candidature DESC";

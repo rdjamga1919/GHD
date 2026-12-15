@@ -30,8 +30,7 @@ if (isset($_GET['candidature'])) {
         'SELECT c.cv_pdf
          FROM Candidature c
          JOIN Offre o ON o.id_offre = c.ref_offre
-         JOIN Partenaire auteur ON auteur.ref_utilisateur = o.ref_utilisateur
-         JOIN Partenaire lecteur ON lecteur.ref_entreprise = auteur.ref_entreprise
+         JOIN Partenaire lecteur ON lecteur.ref_entreprise = o.ref_entreprise
          WHERE c.id_candidature = ? AND lecteur.ref_utilisateur = ?
            AND c.cv_ref_entreprise = lecteur.ref_entreprise AND c.cv_pdf IS NOT NULL'
     );
