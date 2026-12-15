@@ -16,3 +16,7 @@ uploads/*
 
 # Identifiants SMTP locaux (ne jamais versionner)
 /src/config/Mail.php
+
+# phpDocumentor : cache local et documentation HTML générée (à régénérer avec la commande du README)
+/.phpdoc/
+/docs/api/
