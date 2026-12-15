@@ -145,8 +145,12 @@ try {
 
     try {
         $candidatureRepository->ajouterCandidature(
-            new Candidature(null, $motivation, date('Y-m-d H:i:s'), 'en_attente', $idUtilisateur, $idOffre)
+            new Candidature(null, $motivation, date('Y-m-d H:i:s'), 'en_attente', $idUtilisateur, $idOffre),
+            ($_POST['joindre_cv'] ?? '') === '1'
         );
+    } catch (DomainException $e) {
+        $_SESSION['erreurs'] = [$e->getMessage()];
+        redirection($pageFormulaire);
     } catch (PDOException $e) {
         // Deux envois simultanés : la contrainte UNIQUE (ref_utilisateur, ref_offre) refuse le second
         if ($e->getCode() === '23000') {
