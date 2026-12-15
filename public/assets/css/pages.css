@@ -237,6 +237,16 @@
     background: var(--role-medecin-bg);
             color: var(--role-medecin-text);
 }
+.page-annuaire .annuaire-specialites {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.page-annuaire .tag--specialite {
+    background: var(--role-medecin-bg);
+    color: var(--role-medecin-text);
+}
 .page-annuaire .tag--partenaire {
     background: var(--role-partenaire-bg);
             color: var(--role-partenaire-text);
